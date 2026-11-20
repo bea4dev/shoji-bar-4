@@ -207,7 +207,11 @@ pub fn run(
                 } else {
                     frame.h(placement::HEIGHT as f32)
                 };
-                frame.child(crate::bar::focused_island(memo(move || shown.get()), at))
+                frame.child(crate::bar::focused_island(
+                    memo(move || shown.get()),
+                    at,
+                    crate::motion::Motion::default(),
+                ))
             }
             "notifications" => match crate::notify::server() {
                 Some(server) => crate::notify::popups(server, signal(InputRegion::Empty)),
