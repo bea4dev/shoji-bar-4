@@ -132,14 +132,18 @@ Bar          where the islands go (left / center / right)
    - [x] `left()`, `center()` and `right()` warn of a repeated id too
 
 6. Refactor: motion
-   - [ ] `motion.rs`: collect the static/constants animation (`fast_spatial()`, `flow()`, `GOING`...)
-         into `Motion`; `Motion::default()` keeps today's values
+   - [x] `motion.rs`: `Motion` with typed fields for the springs and times of the window
+         (`flow`, `going`) and of the pill of the workspaces (`pill_lead`, `pill_trail`);
+         `Motion::default()` keeps today's values
+   - [ ] the rest of the animations of the bar and of the panels (`fast_spatial()`, the entrances
+         of `media`, `tray` and `window`...) move into `Motion` as they are needed
    - [ ] the frame of the island learns what the islands that are still outside of it need, and
          they move into it: `visible` with an enter and an exit (`media`, `tray` and `window`
          appear and disappear), `on_scroll` (`workspaces`), a frame without the press layer
          (`launcher` has its own hover) and `shape` (its corner radius); `media` is split then into
          `equalizer()` and its title, and `Island` stops holding an `Option` of its frame
-   - [ ] `motion` joins `Cx` (`Rc<Motion>`); `Island` can hold an `Option<Motion>`
+   - [x] `motion` joins `Cx` (`Rc<Motion>`), and `window` and `workspaces` read it from there
+   - [ ] `Island` can hold an `Option<Motion>`
    - [ ] `pub fn motion() -> Motion` in `shoji-bar-4/src/lib.rs`, next to `default_bar()`
    - [ ] `enter_delay` and `stagger`: new behaviour, in a commit of their own
    - [ ] the animations of an island as typed fields of `Motion`, or closures, not looked up by a
