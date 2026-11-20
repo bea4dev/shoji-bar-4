@@ -149,6 +149,7 @@ pub fn run(
                     memo(move || list.get()),
                     std::rc::Rc::new(|_: &str| {}),
                     at,
+                    crate::motion::Motion::default(),
                 ))
             }
             // The title of the window with the keyboard, going between a long and a short one
