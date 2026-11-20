@@ -1,5 +1,6 @@
 use std::rc::Rc;
 
+use crate::motion::Motion;
 use crate::placement::BarPlacement;
 use anti_webui::{
     core::{
@@ -10,9 +11,6 @@ use anti_webui::{
 };
 
 pub type Part = Rc<dyn Fn(&Cx) -> View>;
-
-// TODO: to be completed on step 6: motion.rs
-pub struct Motion;
 
 #[derive(Clone, Copy)]
 pub struct IslandState {
@@ -35,7 +33,7 @@ impl Cx {
         Self {
             output,
             placement,
-            motion: Rc::new(Motion),
+            motion: Rc::new(Motion::default()),
             island: IslandState {
                 hovered: memo(|| false),
                 active: memo(|| false),
