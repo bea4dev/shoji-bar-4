@@ -64,6 +64,75 @@ impl Bar {
         self.right = islands.into_iter().collect();
         self
     }
+
+    /// Where the island with this `id` is: its section and its place in it.
+    fn find(&mut self, id: &str) -> Option<(&mut Vec<Island>, usize)> {
+        [&mut self.left, &mut self.center, &mut self.right]
+            .into_iter()
+            .find_map(|section| {
+                let at = section.iter().position(|island| island.id == id)?;
+                Some((section, at))
+            })
+    }
+
+    /// Whether an island with this `id` is in the bar already.
+    fn has(&mut self, id: &str) -> bool {
+        self.find(id).is_some()
+    }
+
+    /// Puts `island` right before the island called `id`, in the same section.
+    pub fn insert_before(self, id: &str, island: Island) -> Self {
+        self.insert(id, island, 0)
+    }
+
+    /// Puts `island` right after the island called `id`, in the same section.
+    pub fn insert_after(self, id: &str, island: Island) -> Self {
+        self.insert(id, island, 1)
+    }
+
+    /// `offset` is 0 to go before the island called `id` and 1 to go after it.
+    fn insert(mut self, id: &str, island: Island, offset: usize) -> Self {
+        if self.has(&island.id) {
+            unfit(&format!("the id `{}` is already in the bar", island.id));
+            return self;
+        }
+        match self.find(id) {
+            Some((section, at)) => section.insert(at + offset, island),
+            None => unfit(&format!("there is no island with the id `{id}`")),
+        }
+        self
+    }
+
+    /// Takes the place of the island called `id`. The new island can have any id that is not of
+    /// another island of the bar.
+    pub fn replace(mut self, id: &str, island: Island) -> Self {
+        if island.id != id && self.has(&island.id) {
+            unfit(&format!("the id `{}` is already in the bar", island.id));
+            return self;
+        }
+        match self.find(id) {
+            Some((section, at)) => section[at] = island,
+            None => unfit(&format!("there is no island with the id `{id}`")),
+        }
+        self
+    }
+
+    /// Takes out the island called `id`.
+    pub fn remove(mut self, id: &str) -> Self {
+        match self.find(id) {
+            Some((section, at)) => {
+                section.remove(at);
+            }
+            None => unfit(&format!("there is no island with the id `{id}`")),
+        }
+        self
+    }
+}
+
+// TODO: how to tell the user is still to be decided, as for the gaps of `layout.rs`: the bar is
+// left as it was and the shell keeps drawing.
+fn unfit(why: &str) {
+    eprintln!("shoji-bar-4: {why}, the bar is left as it was.")
 }
 
 /// The bar as it is drawn on `output`: the islands of `bar`, on a pane of frosted glass.
@@ -152,5 +221,59 @@ mod tests {
         assert_eq!(bar.left[0].id, "a");
         assert_eq!(bar.center[0].id, "b");
         assert_eq!(bar.right[0].id, "c");
+    }
+
+    fn ids(section: &[Island]) -> Vec<&str> {
+        section.iter().map(|island| island.id.as_str()).collect()
+    }
+
+    fn bar() -> Bar {
+        Bar::new()
+            .left([island("a"), island("b")])
+            .right([island("c")])
+    }
+
+    #[test]
+    fn an_island_goes_before_another_in_its_section() {
+        let bar = bar().insert_before("b", island("x")).insert_before("c", island("y"));
+
+        assert_eq!(ids(&bar.left), ["a", "x", "b"]);
+        assert_eq!(ids(&bar.right), ["y", "c"]);
+    }
+
+    #[test]
+    fn an_island_goes_after_another_in_its_section() {
+        let bar = bar().insert_after("b", island("x")).insert_after("a", island("y"));
+
+        assert_eq!(ids(&bar.left), ["a", "y", "b", "x"]);
+    }
+
+    #[test]
+    fn an_island_takes_the_place_of_another() {
+        let bar = bar().replace("a", island("x")).replace("c", island("c"));
+
+        assert_eq!(ids(&bar.left), ["x", "b"]);
+        assert_eq!(ids(&bar.right), ["c"]);
+    }
+
+    #[test]
+    fn an_island_is_taken_out() {
+        let bar = bar().remove("a");
+
+        assert_eq!(ids(&bar.left), ["b"]);
+        assert_eq!(ids(&bar.right), ["c"]);
+    }
+
+    #[test]
+    fn what_does_not_fit_leaves_the_bar_as_it_was() {
+        let bar = bar()
+            .insert_before("none", island("x"))
+            .insert_after("a", island("c"))
+            .replace("a", island("b"))
+            .remove("none");
+
+        assert_eq!(ids(&bar.left), ["a", "b"]);
+        assert_eq!(ids(&bar.center), [] as [&str; 0]);
+        assert_eq!(ids(&bar.right), ["c"]);
     }
 }
