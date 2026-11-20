@@ -120,10 +120,12 @@ Bar          where the islands go (left / center / right)
    (`Island::custom`) until step 6.
 
 5. Feat: bar builder (stable ids)
-   - [ ] `.insert_before(id, island)`
-   - [ ] `.insert_after(id, island)`
-   - [ ] `.replace(id, island)`
-   - [ ] `.remove(id)`
+   An id that is not in the bar, or one that is already in it, leaves the bar as it was and is
+   reported on stderr (how to report it is the open question of step 4).
+   - [x] `.insert_before(id, island)`
+   - [x] `.insert_after(id, island)`
+   - [x] `.replace(id, island)`
+   - [x] `.remove(id)`
    - [ ] ★ `Vec<Section>` and `.section()`, to expand or reduce the number of sections instead of
          the fixed left / center / right (public on API to user)
 
