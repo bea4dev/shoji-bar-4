@@ -1,7 +1,5 @@
-use std::rc::Rc;
-
 use crate::bar::island::Island;
-use crate::context::Part;
+use crate::context::{Part, part};
 use crate::layout::{by_placement, column, row};
 use crate::panels::{Panel, is_open, toggle};
 use crate::theme::TextStyle;
@@ -13,7 +11,7 @@ use anti_webui_md3e::icons;
 
 /// How the network is connected: Wi-Fi with its strength, the cable, or why there is none.
 pub fn wifi() -> Part {
-    Rc::new(|_cx| {
+    part(|_cx| {
         let net = network();
         dyn_sym(
             move || match net.wifi() {
@@ -31,7 +29,7 @@ pub fn wifi() -> Part {
 
 /// Bluetooth, while the adapter is on: it shows whether a device is connected.
 pub fn bluetooth() -> Part {
-    Rc::new(|_cx| {
+    part(|_cx| {
         let bt = anti_webui::shell::bluetooth();
         show(
             move || bt.available() && bt.adapter().is_some_and(|a| a.powered),
@@ -55,7 +53,7 @@ pub fn bluetooth() -> Part {
 
 /// The volume of the default output: muted, low or high.
 pub fn volume() -> Part {
-    Rc::new(|_cx| {
+    part(|_cx| {
         let a = audio();
         dyn_sym(
             move || match a.default_sink() {
@@ -72,7 +70,7 @@ pub fn volume() -> Part {
 
 /// The battery, while there is one: its icon and its percentage, stacked on a vertical bar.
 pub fn battery() -> Part {
-    Rc::new(|cx| {
+    part(|cx| {
         let vertical = cx.placement.is_vertical();
         let b = anti_webui::shell::battery();
         show(

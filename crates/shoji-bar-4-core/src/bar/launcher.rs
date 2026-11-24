@@ -1,5 +1,4 @@
-use std::rc::Rc;
-
+use crate::context::part;
 use crate::panels::toggle;
 use crate::ui::launcher_glyph;
 use anti_webui::prelude::{IntoView, Styled};
@@ -41,6 +40,6 @@ fn launcher_island(output: Output, at: BarPlacement) -> Div {
 pub fn island() -> Island {
     Island::new(
         "launcher",
-        Rc::new(|cx| launcher_island(cx.output.clone(), cx.placement).into_view()),
+        part(|cx| launcher_island(cx.output.clone(), cx.placement).into_view()),
     )
 }

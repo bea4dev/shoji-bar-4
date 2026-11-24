@@ -133,12 +133,13 @@ pub fn view(bar: &Bar, output: Output, at: BarPlacement) -> Div {
 
 #[cfg(test)]
 mod tests {
-    use std::rc::Rc;
+
+    use crate::context::part;
 
     use super::*;
 
     fn island(id: &str) -> Island {
-        Island::new(id, Rc::new(|_| unreachable!()))
+        Island::new(id, part(|_| unreachable!()))
     }
 
     #[test]

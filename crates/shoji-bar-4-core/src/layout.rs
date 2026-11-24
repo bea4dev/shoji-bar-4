@@ -1,13 +1,11 @@
 //! Combine `Part`s: a row, a column, and the space that pushes the rest apart.
 
-use std::rc::Rc;
-
 use anti_webui::{
     core::view::{IntoView, div},
     style::Styled,
 };
 
-use crate::context::{Cx, Part};
+use crate::context::{Cx, Part, part};
 
 /// The space around the parts of a row or a column: one value for all, or one for each space.
 pub struct Gaps(Vec<f32>);
@@ -55,7 +53,7 @@ pub fn column(gaps: impl Into<Gaps>, parts: impl IntoIterator<Item = Part>) -> P
 
 /// Chooses one of two parts by the placement of the bar, which is only known when it is drawn.
 pub fn by_placement(horizontal: Part, vertical: Part) -> Part {
-    Rc::new(move |cx| {
+    part(move |cx| {
         if cx.placement.is_vertical() {
             vertical(cx)
         } else {
@@ -68,7 +66,7 @@ pub fn by_placement(horizontal: Part, vertical: Part) -> Part {
 /// has room to grow if the row around it is wider than its content: a `row` inside an island is as
 /// wide as its parts, so there the spacer does nothing.
 pub fn spacer() -> Part {
-    Rc::new(|_cx: &Cx| div().flex_1().into_view())
+    part(|_cx: &Cx| div().flex_1().into_view())
 }
 
 fn stack(gaps: Gaps, parts: impl IntoIterator<Item = Part>, vertical: bool) -> Part {
@@ -84,7 +82,7 @@ fn stack(gaps: Gaps, parts: impl IntoIterator<Item = Part>, vertical: bool) -> P
             vec![0.0; parts.len() + 1]
         }),
     };
-    Rc::new(move |cx| {
+    part(move |cx| {
         let node = div().flex().items_center();
         let node = if vertical {
             node.flex_col()

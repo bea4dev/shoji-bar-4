@@ -51,3 +51,8 @@ impl Cx {
         }
     }
 }
+
+/// A `Part` from a closure, so that `Island::new("id", part(|cx| ...))` needs no `Rc::new`.
+pub fn part(f: impl Fn(&Cx) -> View + 'static) -> Part {
+    Rc::new(f)
+}

@@ -1,6 +1,7 @@
 use crate::appinfo::app_id_icon;
 use crate::bar::BAR_TEXT;
 use crate::bar::island::{ISLAND, Island, VERTICAL_ISLAND, bar_island};
+use crate::context::part;
 use crate::placement::BarPlacement;
 use crate::theme::colors;
 use crate::ui::*;
@@ -330,7 +331,7 @@ fn small_change(old: &str, new: &str) -> bool {
 pub fn island() -> Island {
     Island::new(
         "window",
-        Rc::new(|cx| window_island(cx.output.clone(), cx.placement).into_view()),
+        part(|cx| window_island(cx.output.clone(), cx.placement).into_view()),
     )
 }
 

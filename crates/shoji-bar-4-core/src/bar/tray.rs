@@ -1,7 +1,6 @@
-use std::rc::Rc;
-
 use crate::appinfo::tray_icon_image;
 use crate::bar::island::{Island, VERTICAL_ISLAND, bar_island};
+use crate::context::part;
 use crate::placement::{BarPlacement, PanelSide};
 use crate::theme::{TextStyle, hex_of, target_scheme};
 use crate::ui::*;
@@ -158,5 +157,5 @@ fn tray_groups(item: &TrayItem, list: &[TrayMenuItem]) -> Vec<Vec<MenuItem>> {
 
 /// The icons of the tray, as an island of the bar.
 pub fn island() -> Island {
-    Island::new("tray", Rc::new(|cx| tray_island(cx.placement).into_view()))
+    Island::new("tray", part(|cx| tray_island(cx.placement).into_view()))
 }

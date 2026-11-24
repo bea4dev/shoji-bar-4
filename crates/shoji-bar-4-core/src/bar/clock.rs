@@ -1,7 +1,5 @@
-use std::rc::Rc;
-
 use crate::bar::island::Island;
-use crate::context::Part;
+use crate::context::{Part, part};
 use crate::layout::{by_placement, row};
 use crate::panels::{Panel, is_open, toggle};
 use crate::settings::settings;
@@ -46,7 +44,7 @@ fn clock_text(part: ClockPart) -> String {
 /// The time, its digits rolling over as they change; hovering makes it heavier. A vertical bar
 /// stacks the hour and the minute (and the seconds and the meridian, when they are shown).
 pub fn time() -> Part {
-    Rc::new(|cx| {
+    part(|cx| {
         let hovered = cx.island.hovered;
         let weight = follow(
             move || if hovered.get() { 760.0 } else { 520.0 },
@@ -103,7 +101,7 @@ pub fn time() -> Part {
 
 /// The date, which turns darker while the calendar is open.
 pub fn date() -> Part {
-    Rc::new(|cx| {
+    part(|cx| {
         let active = cx.island.active;
         txt(TextStyle::LABEL_SMALL, || {
             local_time(Every::Minute).format("%a %-d %b")

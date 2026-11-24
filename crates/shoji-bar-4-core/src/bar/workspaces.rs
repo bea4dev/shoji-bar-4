@@ -1,3 +1,4 @@
+use crate::context::part;
 use std::{cell::Cell, rc::Rc};
 
 use anti_webui::{
@@ -263,7 +264,7 @@ pub fn workspaces_island(list: Memo<Vec<Ws>>, activate: Rc<dyn Fn(&str)>, at: Ba
 pub fn island() -> Island {
     Island::new(
         "workspaces",
-        Rc::new(|cx| {
+        part(|cx| {
             let output = cx.output.clone();
             let activate: Rc<dyn Fn(&str)> = Rc::new({
                 let output = output.clone();
