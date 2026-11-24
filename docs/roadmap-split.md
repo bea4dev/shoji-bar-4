@@ -94,17 +94,26 @@ Bar          where the islands go (left / center / right)
    Fixes asked in the review of #15, first:
    - [x] `run(layout, root)`: one `ShellLayout { bar }` that `run` gives to `preview` and to `root`
          (instead of `run_with`); motion and the panels join it as fields
-   - [x] `row(gap, parts)` and `column(gap, parts)`: `gap` is one `f32` for every space, or one per
-         space (see the Proposal in the PR)
-   - [ ] a `gap` that does not fit the parts is reported to the user, and the row is drawn without
-         gaps instead of failing
+   - [x] `row(gap, parts)` and `column(gap, parts)`: `gap` is one `f32` (as asked in the review of
+         #16); a different gap somewhere is a row inside the row: `row(8.0, [row(4.0, [a, b]), c])`
    - [x] the doc of `spacer()` says it needs a row wider than its content
+
+   Also from the review of #16:
+   - [x] `part(|cx| ...)` builds a `Part` from a closure, instead of `Rc::new`
+   - [x] `IslandState.hovered` is read-only (`Memo<bool>`); only the frame writes it
+   - [x] the islands without a frame get their `index` too
+   - [x] `Island::new` always has the frame, and `Island::custom` is the island that draws itself
+   - [x] `.padding_along(horizontal_bar, vertical_bar)` instead of `.padding(..)`
+   - [x] `Layout` is `ShellLayout`, so it does not share its name with the `layout` module
 
    The step itself:
    - [x] `Island` as the frame (padding, hover, click, highlight); its content is a `Part`
    - [x] `IslandState { hovered, active, index }` in `Cx`
    - [x] the islands made of several things are split into their parts: `clock::time()` and
          `date()`, `status::wifi()`, `bluetooth()`, `volume()` and `battery()`
+
+   Partly done: `launcher`, `workspaces`, `window`, `media` and `tray` stay outside of the frame
+   (`Island::custom`) until step 6.
 
 5. Feat: bar builder (stable ids)
    - [ ] `.insert_before(id, island)`
@@ -146,9 +155,6 @@ Bar          where the islands go (left / center / right)
 - ★ Sections in any number, instead of the fixed `left` / `center` / `right`.
 - ★ A grid layout for panels.
 - How `preview` gets the bar from the binary: solved with `ShellLayout` given to `run` (step 4).
-- How a bad configuration is reported to the user (a gap that does not fit, an unknown id...), by the
-  check itself and not through the API: stderr, or a critical notification? It must never stop
-  the shell from drawing.
 - The names `default_bar()` and `empty_bar()`, instead of the `bar()` of the proposal.
 
 Decided in the review of #13, and dropped from the plan:
@@ -157,6 +163,14 @@ Decided in the review of #13, and dropped from the plan:
   bar.
 - Named motions (`motion.register("fade", f)`): a lookup by string loses type checking; fields on
   `Motion` or closures are enough.
+
+Decided in the review of #16:
+
+- One `f32` for the gap of `row()` and `column()`: no `Vec`, so there is no invalid input to report.
+- A mistake of configuration (an unknown id in the bar builder...) is a warning on stderr with
+  `#[track_caller]`, so it prints the file and line of the call. Not a D-Bus notification:
+  shoji-bar-4 is itself the notification server, it may not be ready when the warning comes, and
+  another daemon may own the name.
 
 ## Extra
 
