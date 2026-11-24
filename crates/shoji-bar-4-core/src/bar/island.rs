@@ -73,7 +73,7 @@ impl Island {
         // every island knows its place, with a frame or without it
         let cx = cx.with_island(IslandState { index, ..cx.island });
         let Some(frame) = &self.frame else {
-            return (self.content)(&cx); // no frame: the island draws itselft, as today
+            return (self.content)(&cx); // a custom island draws itself.
         };
 
         let raw_hover = signal(false);

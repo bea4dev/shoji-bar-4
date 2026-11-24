@@ -6,7 +6,7 @@ use shoji_bar_4_core::{
     bar::{Bar, clock, launcher, media, status, tray, window, workspaces},
 };
 
-/// creates a default bar into a ShellLayout to pass only one bar avoiding duplicated bars
+/// The stock shell: `default_bar()` in a `ShellLayout`, which is what `run` takes.
 pub fn layout() -> ShellLayout {
     ShellLayout { bar: default_bar() }
 }
