@@ -3,7 +3,7 @@ use std::rc::Rc;
 use crate::placement::BarPlacement;
 use anti_webui::{
     core::{
-        reactive::{Memo, Signal, memo, signal},
+        reactive::{Memo, memo},
         view::View,
     },
     shell::Output,
@@ -16,9 +16,9 @@ pub struct Motion;
 
 #[derive(Clone, Copy)]
 pub struct IslandState {
-    pub hovered: Signal<bool>,
-    pub active: Memo<bool>, // highlighted, e.g. while its panel is open
-    pub index: usize,       // position in the bar, for staggered entrances
+    pub hovered: Memo<bool>, // read-only: only the frame sets it
+    pub active: Memo<bool>,  // highlighted, e.g. while its panel is open
+    pub index: usize,        // position in the bar, for staggered entrances
 }
 
 #[non_exhaustive]
@@ -37,7 +37,7 @@ impl Cx {
             placement,
             motion: Rc::new(Motion),
             island: IslandState {
-                hovered: signal(false),
+                hovered: memo(|| false),
                 active: memo(|| false),
                 index: 0,
             },

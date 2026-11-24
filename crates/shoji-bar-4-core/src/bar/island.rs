@@ -63,7 +63,8 @@ impl Island {
             return (self.content)(cx); // no frame: the island draws itselft, as today
         };
 
-        let hovered = signal(false);
+        let raw_hover = signal(false);
+        let hovered = memo(move || raw_hover.get());
         let active = {
             let (f, cx) = (frame.active.clone(), cx.clone());
             memo(move || f.as_ref().is_some_and(|f| f(&cx)))
@@ -83,7 +84,7 @@ impl Island {
             node.px(horizontal)
         };
         let node = node
-            .on_hover(move |h| hovered.set(h))
+            .on_hover(move |h| raw_hover.set(h))
             .dyn_style(move |s| {
                 let c = colors();
                 if active.get() {
