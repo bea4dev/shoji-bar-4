@@ -80,7 +80,7 @@ Bar          where the islands go (left / center / right)
    - [x] `empty_bar()` next to it, as part of the API: a bar with no islands, to build one from
          scratch
    - [x] `preview bar` draws the bar of the shell: `run_with(bar, root)`, since the core cannot call
-         `default_bar()` (replaced by `Layout` in step 4, as bea4dev asked)
+         `default_bar()` (replaced by `ShellLayout` in step 4, as bea4dev asked)
 
 3. Create `Part` and `Cx`
    - [x] `context.rs`: `Part = Rc<dyn Fn(&Cx) -> View>`
@@ -92,7 +92,7 @@ Bar          where the islands go (left / center / right)
 
 4. Refactor: move content out of the Island
    Fixes asked in the review of #15, first:
-   - [x] `run(layout, root)`: one `Layout { bar }` that `run` gives to `preview` and to `root`
+   - [x] `run(layout, root)`: one `ShellLayout { bar }` that `run` gives to `preview` and to `root`
          (instead of `run_with`); motion and the panels join it as fields
    - [x] `row(gap, parts)` and `column(gap, parts)`: `gap` is one `f32` for every space, or one per
          space (see the Proposal in the PR)
@@ -145,7 +145,7 @@ Bar          where the islands go (left / center / right)
 
 - ★ Sections in any number, instead of the fixed `left` / `center` / `right`.
 - ★ A grid layout for panels.
-- How `preview` gets the bar from the binary: solved with `Layout` given to `run` (step 4).
+- How `preview` gets the bar from the binary: solved with `ShellLayout` given to `run` (step 4).
 - How a bad configuration is reported to the user (a gap that does not fit, an unknown id...), by the
   check itself and not through the API: stderr, or a critical notification? It must never stop
   the shell from drawing.

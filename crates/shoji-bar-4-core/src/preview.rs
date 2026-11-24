@@ -19,7 +19,7 @@ use anti_webui::shell::prelude::*;
 use anti_webui::wgpu::{Gpu, Renderer};
 use std::time::{Duration, Instant};
 
-pub fn run(args: &[String], layout: &crate::run::Layout) -> Result<(), Box<dyn std::error::Error>> {
+pub fn run(args: &[String], layout: &crate::run::ShellLayout) -> Result<(), Box<dyn std::error::Error>> {
     let part = args.first().cloned().unwrap_or_else(|| "bar".into());
     let out = args
         .get(1)

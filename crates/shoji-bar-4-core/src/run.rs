@@ -6,13 +6,13 @@ use anti_webui::shell::prelude::*;
 
 /// Everything that describes a shell, given once to run. Motion and the panels join it in the next steps.
 #[derive(Clone)]
-pub struct Layout {
+pub struct ShellLayout {
     pub bar: Bar,
 }
 
 /// Handles the subcommands that do not start a shell: `msg` talks to the one that is running and
 /// `preview` draws a picture of a part of the interface. Whether there was one.
-fn subcommand(layout: &Layout) -> bool {
+fn subcommand(layout: &ShellLayout) -> bool {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("msg") => {
@@ -37,7 +37,7 @@ fn subcommand(layout: &Layout) -> bool {
 /// and runs `root` once, as the root of the interface, on the UI thread. `layout` describes the
 /// shell: `preview` draws it and `root` receives the same value, so what is previewed is what the
 /// shell shows.
-pub fn run(layout: Layout, root: impl FnOnce(Layout) + 'static) {
+pub fn run(layout: ShellLayout, root: impl FnOnce(ShellLayout) + 'static) {
     if subcommand(&layout) {
         return;
     }

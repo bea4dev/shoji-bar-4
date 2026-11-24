@@ -2,13 +2,13 @@
 //! can start from them, and change what it wants.
 
 use shoji_bar_4_core::{
-    Layout,
+    ShellLayout,
     bar::{Bar, clock, launcher, media, status, tray, window, workspaces},
 };
 
-/// creates a default bar into a Layout to pass only one bar avoiding duplicated bars
-pub fn layout() -> Layout {
-    Layout { bar: default_bar() }
+/// creates a default bar into a ShellLayout to pass only one bar avoiding duplicated bars
+pub fn layout() -> ShellLayout {
+    ShellLayout { bar: default_bar() }
 }
 
 /// A bar with no islands, to build one's own from scratch.
