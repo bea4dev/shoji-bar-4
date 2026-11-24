@@ -30,12 +30,17 @@ struct Frame {
 }
 
 impl Island {
-    /// The frame, created the first time one of its fields is set.
-    fn frame_mut(&mut self) -> &mut Frame {
-        self.frame.get_or_insert_with(Frame::default)
+    /// An island in the frame of the bar: a pill with padding, hover, click and highlight.
+    pub fn new(id: impl Into<String>, content: Part) -> Self {
+        Self {
+            id: id.into(),
+            content,
+            frame: Some(Frame::default()),
+        }
     }
 
-    pub fn new(id: impl Into<String>, content: Part) -> Self {
+    /// An island that draws its own frame: `content` is all of it.
+    pub fn custom(id: impl Into<String>, content: Part) -> Self {
         Self {
             id: id.into(),
             content,
@@ -44,17 +49,23 @@ impl Island {
     }
 
     pub fn padding(mut self, horizontal: f32, vertical: f32) -> Self {
-        self.frame_mut().padding = (horizontal, vertical);
+        if let Some(frame) = self.frame.as_mut() {
+            frame.padding = (horizontal, vertical);
+        }
         self
     }
 
     pub fn active(mut self, f: impl Fn(&Cx) -> bool + 'static) -> Self {
-        self.frame_mut().active = Some(Rc::new(f));
+        if let Some(frame) = self.frame.as_mut() {
+            frame.active = Some(Rc::new(f));
+        }
         self
     }
 
     pub fn on_click(mut self, f: impl Fn(&Cx) + 'static) -> Self {
-        self.frame_mut().on_click = Some(Rc::new(f));
+        if let Some(frame) = self.frame.as_mut() {
+            frame.on_click = Some(Rc::new(f));
+        }
         self
     }
 

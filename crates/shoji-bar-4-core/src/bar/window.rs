@@ -329,7 +329,7 @@ fn small_change(old: &str, new: &str) -> bool {
 
 /// The window with the keyboard, as an island of the bar.
 pub fn island() -> Island {
-    Island::new(
+    Island::custom(
         "window",
         part(|cx| window_island(cx.output.clone(), cx.placement).into_view()),
     )

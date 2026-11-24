@@ -262,7 +262,7 @@ pub fn workspaces_island(list: Memo<Vec<Ws>>, activate: Rc<dyn Fn(&str)>, at: Ba
 
 /// The workspaces of the output, as an island of the bar.
 pub fn island() -> Island {
-    Island::new(
+    Island::custom(
         "workspaces",
         part(|cx| {
             let output = cx.output.clone();

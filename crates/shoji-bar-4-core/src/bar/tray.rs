@@ -157,5 +157,5 @@ fn tray_groups(item: &TrayItem, list: &[TrayMenuItem]) -> Vec<Vec<MenuItem>> {
 
 /// The icons of the tray, as an island of the bar.
 pub fn island() -> Island {
-    Island::new("tray", part(|cx| tray_island(cx.placement).into_view()))
+    Island::custom("tray", part(|cx| tray_island(cx.placement).into_view()))
 }

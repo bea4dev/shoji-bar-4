@@ -123,7 +123,7 @@ fn equalizer(playing: Memo<bool>) -> Div {
 
 /// What is playing, as an island of the bar.
 pub fn island() -> Island {
-    Island::new(
+    Island::custom(
         "media",
         part(|cx| media_island(cx.output.clone(), cx.placement).into_view()),
     )

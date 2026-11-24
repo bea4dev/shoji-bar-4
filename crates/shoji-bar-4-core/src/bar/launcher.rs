@@ -38,7 +38,7 @@ fn launcher_island(output: Output, at: BarPlacement) -> Div {
 
 /// The launcher button, as an island of the bar.
 pub fn island() -> Island {
-    Island::new(
+    Island::custom(
         "launcher",
         part(|cx| launcher_island(cx.output.clone(), cx.placement).into_view()),
     )
