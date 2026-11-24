@@ -141,7 +141,7 @@ pub fn island() -> Island {
         "status",
         by_placement(row(9.0, parts.clone()), column(7.0, parts)),
     )
-    .padding(12.0, 10.0)
+    .padding_along(12.0, 10.0)
     .active(|cx| is_open(&cx.output, Panel::QuickSettings))
     .on_click(|cx| toggle(&cx.output, Panel::QuickSettings))
 }

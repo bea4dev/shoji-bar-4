@@ -24,7 +24,7 @@ pub struct Island {
 
 #[derive(Clone, Default)]
 struct Frame {
-    padding: (f32, f32),
+    padding_along: (f32, f32),
     active: Option<Rc<dyn Fn(&Cx) -> bool>>,
     on_click: Option<Rc<dyn Fn(&Cx)>>,
 }
@@ -48,9 +48,9 @@ impl Island {
         }
     }
 
-    pub fn padding(mut self, horizontal: f32, vertical: f32) -> Self {
+    pub fn padding_along(mut self, horizontal_bar: f32, vertical_bar: f32) -> Self {
         if let Some(frame) = self.frame.as_mut() {
-            frame.padding = (horizontal, vertical);
+            frame.padding_along = (horizontal_bar, vertical_bar);
         }
         self
     }
@@ -89,7 +89,7 @@ impl Island {
             index,
         });
 
-        let (horizontal, vertical) = frame.padding;
+        let (horizontal, vertical) = frame.padding_along;
         let node = bar_island(cx.placement);
         let node = if cx.placement.is_vertical() {
             node.py(vertical)

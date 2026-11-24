@@ -123,7 +123,7 @@ pub fn island() -> Island {
     let horizontal = row(8.0, [time(), date()]);
     let vertical = time();
     Island::new("clock", by_placement(horizontal, vertical))
-        .padding(14.0, 10.0)
+        .padding_along(14.0, 10.0)
         .active(|cx| is_open(&cx.output, Panel::Calendar))
         .on_click(|cx| toggle(&cx.output, Panel::Calendar))
 }
