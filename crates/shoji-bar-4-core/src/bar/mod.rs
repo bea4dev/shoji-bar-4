@@ -139,7 +139,7 @@ mod tests {
     use super::*;
 
     fn island(id: &str) -> Island {
-        Island::new(id, part(|_| unreachable!()))
+        Island::new(id, part(|_| unreachable!())).into()
     }
 
     #[test]

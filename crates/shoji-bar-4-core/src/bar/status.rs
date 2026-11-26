@@ -144,4 +144,5 @@ pub fn island() -> Island {
     .padding_along(12.0, 10.0)
     .active(|cx| is_open(&cx.output, Panel::QuickSettings))
     .on_click(|cx| toggle(&cx.output, Panel::QuickSettings))
+    .into()
 }

@@ -126,4 +126,5 @@ pub fn island() -> Island {
         .padding_along(14.0, 10.0)
         .active(|cx| is_open(&cx.output, Panel::Calendar))
         .on_click(|cx| toggle(&cx.output, Panel::Calendar))
+        .into()
 }

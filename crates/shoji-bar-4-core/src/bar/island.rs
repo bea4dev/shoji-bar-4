@@ -29,44 +29,74 @@ struct Frame {
     on_click: Option<Rc<dyn Fn(&Cx)>>,
 }
 
+/// An island in the frame of the bar, with the settings of the frame still open. It becomes an
+/// `Island` with `.into()`.
+#[derive(Clone)]
+pub struct Framed {
+    id: String,
+    content: Part,
+    frame: Frame,
+}
+
+impl Framed {
+    /// The padding along the bar: the first value on a horizontal bar (left and right) and the
+    /// second on a vertical one (top and bottom).
+    pub fn padding_along(mut self, horizontal_bar: f32, vertical_bar: f32) -> Self {
+        self.frame.padding_along = (horizontal_bar, vertical_bar);
+        self
+    }
+
+    /// When the island is highlighted, e.g. while its panel is open.
+    pub fn active(mut self, f: impl Fn(&Cx) -> bool + 'static) -> Self {
+        self.frame.active = Some(Rc::new(f));
+        self
+    }
+
+    /// What a click on the island does. Only an island with this has the press layer.
+    pub fn on_click(mut self, f: impl Fn(&Cx) + 'static) -> Self {
+        self.frame.on_click = Some(Rc::new(f));
+        self
+    }
+}
+
+impl From<Framed> for Island {
+    fn from(framed: Framed) -> Self {
+        Island {
+            id: framed.id,
+            content: framed.content,
+            frame: Some(framed.frame),
+        }
+    }
+}
+
 impl Island {
     /// An island in the frame of the bar: a pill with padding, hover, click and highlight.
-    pub fn new(id: impl Into<String>, content: Part) -> Self {
-        Self {
+    #[expect(
+        clippy::new_ret_no_self,
+        reason = "the settings of the frame are on Framed"
+    )]
+    pub fn new(id: impl Into<String>, content: Part) -> Framed {
+        Framed {
             id: id.into(),
             content,
-            frame: Some(Frame::default()),
+            frame: Frame::default(),
         }
     }
 
-    /// An island that draws its own frame: `content` is all of it.
-    pub fn custom(id: impl Into<String>, content: Part) -> Self {
-        Self {
+    /// An island that draws its own frame: `content` is all of it. It has no frame to set, so
+    /// asking for one does not compile:
+    ///
+    /// ```compile_fail
+    /// use shoji_bar_4_core::{bar::island::Island, context::part};
+    ///
+    /// Island::custom("a", part(|_| todo!())).padding_along(1.0, 2.0);
+    /// ```
+    pub fn custom(id: impl Into<String>, content: Part) -> Island {
+        Island {
             id: id.into(),
             content,
             frame: None,
         }
-    }
-
-    pub fn padding_along(mut self, horizontal_bar: f32, vertical_bar: f32) -> Self {
-        if let Some(frame) = self.frame.as_mut() {
-            frame.padding_along = (horizontal_bar, vertical_bar);
-        }
-        self
-    }
-
-    pub fn active(mut self, f: impl Fn(&Cx) -> bool + 'static) -> Self {
-        if let Some(frame) = self.frame.as_mut() {
-            frame.active = Some(Rc::new(f));
-        }
-        self
-    }
-
-    pub fn on_click(mut self, f: impl Fn(&Cx) + 'static) -> Self {
-        if let Some(frame) = self.frame.as_mut() {
-            frame.on_click = Some(Rc::new(f));
-        }
-        self
     }
 
     pub fn view(&self, cx: &Cx, index: usize) -> View {
