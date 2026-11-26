@@ -102,7 +102,9 @@ Bar          where the islands go (left / center / right)
    - [x] `part(|cx| ...)` builds a `Part` from a closure, instead of `Rc::new`
    - [x] `IslandState.hovered` is read-only (`Memo<bool>`); only the frame writes it
    - [x] the islands without a frame get their `index` too
-   - [x] `Island::new` always has the frame, and `Island::custom` is the island that draws itself
+   - [x] `Island::new` always has the frame, and `Island::custom` is the island that draws itself;
+         the settings of the frame are on `Framed`, which `new` gives, so asking a custom island
+         for them does not compile
    - [x] `.padding_along(horizontal_bar, vertical_bar)` instead of `.padding(..)`
    - [x] `Layout` is `ShellLayout`, so it does not share its name with the `layout` module
 
