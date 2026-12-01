@@ -105,6 +105,8 @@ Bar          where the islands go (left / center / right)
    - [x] `Island::new` always has the frame, and `Island::custom` is the island that draws itself;
          the settings of the frame are on `Framed`, which `new` gives, so asking a custom island
          for them does not compile
+   - [x] the stock `clock::island()` and `status::island()` give a `Framed`, so a shell can change a
+         setting of their frame and keep the rest
    - [x] `.padding_along(horizontal_bar, vertical_bar)` instead of `.padding(..)`
    - [x] `Layout` is `ShellLayout`, so it does not share its name with the `layout` module
 
