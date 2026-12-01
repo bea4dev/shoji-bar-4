@@ -1,4 +1,4 @@
-use crate::bar::island::Island;
+use crate::bar::island::{Framed, Island};
 use crate::context::{Part, part};
 use crate::layout::{by_placement, row};
 use crate::panels::{Panel, is_open, toggle};
@@ -118,13 +118,13 @@ pub fn date() -> Part {
     })
 }
 
-/// The clock, as an island of the bar.
-pub fn island() -> Island {
+/// The clock, as an island of the bar. It gives a `Framed`, so a shell can change a setting of its
+/// frame (another click, say) and keep the rest.
+pub fn island() -> Framed {
     let horizontal = row(8.0, [time(), date()]);
     let vertical = time();
     Island::new("clock", by_placement(horizontal, vertical))
         .padding_along(14.0, 10.0)
         .active(|cx| is_open(&cx.output, Panel::Calendar))
         .on_click(|cx| toggle(&cx.output, Panel::Calendar))
-        .into()
 }

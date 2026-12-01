@@ -21,6 +21,6 @@ pub fn empty_bar() -> Bar {
 pub fn default_bar() -> Bar {
     Bar::new()
         .left([launcher::island(), workspaces::island(), window::island()])
-        .center([clock::island()])
-        .right([media::island(), tray::island(), status::island()])
+        .center([clock::island().into()])
+        .right([media::island(), tray::island(), status::island().into()])
 }

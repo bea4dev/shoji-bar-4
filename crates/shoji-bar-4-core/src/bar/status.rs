@@ -1,4 +1,4 @@
-use crate::bar::island::Island;
+use crate::bar::island::{Framed, Island};
 use crate::context::{Part, part};
 use crate::layout::{by_placement, column, row};
 use crate::panels::{Panel, is_open, toggle};
@@ -134,8 +134,9 @@ pub fn battery_icon(
     }
 }
 
-/// Network, Bluetooth, sound and battery at a glance; a click opens quick settings.
-pub fn island() -> Island {
+/// Network, Bluetooth, sound and battery at a glance; a click opens quick settings. It gives a
+/// `Framed`, so a shell can change a setting of its frame and keep the rest.
+pub fn island() -> Framed {
     let parts = [wifi(), bluetooth(), volume(), battery()];
     Island::new(
         "status",
@@ -144,5 +145,4 @@ pub fn island() -> Island {
     .padding_along(12.0, 10.0)
     .active(|cx| is_open(&cx.output, Panel::QuickSettings))
     .on_click(|cx| toggle(&cx.output, Panel::QuickSettings))
-    .into()
 }
