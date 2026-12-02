@@ -1,7 +1,15 @@
 //! shoji-bar-4 as it ships: the bars that arrange the islands of `shoji-bar-4-core`. Another shell
 //! can start from them, and change what it wants.
 
-use shoji_bar_4_core::bar::{Bar, clock, launcher, media, status, tray, window, workspaces};
+use shoji_bar_4_core::{
+    ShellLayout,
+    bar::{Bar, clock, launcher, media, status, tray, window, workspaces},
+};
+
+/// The stock shell: `default_bar()` in a `ShellLayout`, which is what `run` takes.
+pub fn layout() -> ShellLayout {
+    ShellLayout { bar: default_bar() }
+}
 
 /// A bar with no islands, to build one's own from scratch.
 pub fn empty_bar() -> Bar {
@@ -13,6 +21,6 @@ pub fn empty_bar() -> Bar {
 pub fn default_bar() -> Bar {
     Bar::new()
         .left([launcher::island(), workspaces::island(), window::island()])
-        .center([clock::island()])
-        .right([media::island(), tray::island(), status::island()])
+        .center([clock::island().into()])
+        .right([media::island(), tray::island(), status::island().into()])
 }

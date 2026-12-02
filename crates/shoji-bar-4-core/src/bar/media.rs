@@ -1,5 +1,6 @@
 use crate::bar::BAR_TEXT;
 use crate::bar::island::{Island, VERTICAL_ISLAND, bar_island};
+use crate::context::part;
 use crate::panels::{Panel, is_open, toggle};
 use crate::placement::{AnchorPoint, BarPlacement};
 use crate::theme::colors;
@@ -122,7 +123,8 @@ fn equalizer(playing: Memo<bool>) -> Div {
 
 /// What is playing, as an island of the bar.
 pub fn island() -> Island {
-    Island::new("media", |cx| {
-        media_island(cx.output.clone(), cx.placement).into_view()
-    })
+    Island::custom(
+        "media",
+        part(|cx| media_island(cx.output.clone(), cx.placement).into_view()),
+    )
 }
