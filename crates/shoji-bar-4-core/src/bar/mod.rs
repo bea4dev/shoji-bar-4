@@ -33,6 +33,18 @@ pub(crate) const BAR_TEXT: TextStyle = TextStyle {
     weight: 500,
 };
 
+/// The islands of the bar, in three sections. A shell writes its own, or starts from another and
+/// changes it by the `id` of its islands:
+///
+/// ```no_run
+/// use shoji_bar_4_core::bar::{Bar, clock, status};
+///
+/// let bar = Bar::new()
+///     .center([clock::island().into()])
+///     .insert_after("clock", status::island())
+///     .replace("clock", clock::island().on_click(|_| {}))
+///     .remove("status");
+/// ```
 #[derive(Clone, Default)]
 pub struct Bar {
     pub left: Vec<Island>,
@@ -82,14 +94,14 @@ impl Bar {
 
     /// Puts `island` right before the island called `id`, in the same section.
     #[track_caller]
-    pub fn insert_before(self, id: &str, island: Island) -> Self {
-        self.insert(id, island, 0)
+    pub fn insert_before(self, id: &str, island: impl Into<Island>) -> Self {
+        self.insert(id, island.into(), 0)
     }
 
     /// Puts `island` right after the island called `id`, in the same section.
     #[track_caller]
-    pub fn insert_after(self, id: &str, island: Island) -> Self {
-        self.insert(id, island, 1)
+    pub fn insert_after(self, id: &str, island: impl Into<Island>) -> Self {
+        self.insert(id, island.into(), 1)
     }
 
     /// `offset` is 0 to go before the island called `id` and 1 to go after it.
@@ -108,7 +120,8 @@ impl Bar {
     /// Takes the place of the island called `id`. The new island can have any id that is not of
     /// another island of the bar.
     #[track_caller]
-    pub fn replace(mut self, id: &str, island: Island) -> Self {
+    pub fn replace(mut self, id: &str, island: impl Into<Island>) -> Self {
+        let island = island.into();
         if !self.has(id) {
             unfit(&format!("there is no island with the id `{id}`"));
         } else if island.id != id && self.has(&island.id) {
@@ -267,6 +280,15 @@ mod tests {
 
         assert_eq!(ids(&bar.left), ["b"]);
         assert_eq!(ids(&bar.right), ["c"]);
+    }
+
+    #[test]
+    fn a_framed_island_goes_in_as_it_is() {
+        let framed = || Island::new("x", part(|_| unreachable!()));
+        let bar = bar().insert_after("a", framed()).replace("c", framed());
+
+        assert_eq!(ids(&bar.left), ["a", "x", "b"]);
+        assert_eq!(ids(&bar.right), ["c"]); // `x` is in the bar already
     }
 
     #[test]
