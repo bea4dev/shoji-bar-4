@@ -95,13 +95,12 @@ impl Bar {
     /// `offset` is 0 to go before the island called `id` and 1 to go after it.
     #[track_caller]
     fn insert(mut self, id: &str, island: Island, offset: usize) -> Self {
-        if self.has(&island.id) {
+        if !self.has(id) {
+            unfit(&format!("there is no island with the id `{id}`"));
+        } else if self.has(&island.id) {
             unfit(&format!("the id `{}` is already in the bar", island.id));
-            return self;
-        }
-        match self.find(id) {
-            Some((section, at)) => section.insert(at + offset, island),
-            None => unfit(&format!("there is no island with the id `{id}`")),
+        } else if let Some((section, at)) = self.find(id) {
+            section.insert(at + offset, island);
         }
         self
     }
@@ -110,13 +109,12 @@ impl Bar {
     /// another island of the bar.
     #[track_caller]
     pub fn replace(mut self, id: &str, island: Island) -> Self {
-        if island.id != id && self.has(&island.id) {
+        if !self.has(id) {
+            unfit(&format!("there is no island with the id `{id}`"));
+        } else if island.id != id && self.has(&island.id) {
             unfit(&format!("the id `{}` is already in the bar", island.id));
-            return self;
-        }
-        match self.find(id) {
-            Some((section, at)) => section[at] = island,
-            None => unfit(&format!("there is no island with the id `{id}`")),
+        } else if let Some((section, at)) = self.find(id) {
+            section[at] = island;
         }
         self
     }
