@@ -81,16 +81,19 @@ impl Bar {
     }
 
     /// Puts `island` right before the island called `id`, in the same section.
+    #[track_caller]
     pub fn insert_before(self, id: &str, island: Island) -> Self {
         self.insert(id, island, 0)
     }
 
     /// Puts `island` right after the island called `id`, in the same section.
+    #[track_caller]
     pub fn insert_after(self, id: &str, island: Island) -> Self {
         self.insert(id, island, 1)
     }
 
     /// `offset` is 0 to go before the island called `id` and 1 to go after it.
+    #[track_caller]
     fn insert(mut self, id: &str, island: Island, offset: usize) -> Self {
         if self.has(&island.id) {
             unfit(&format!("the id `{}` is already in the bar", island.id));
@@ -105,6 +108,7 @@ impl Bar {
 
     /// Takes the place of the island called `id`. The new island can have any id that is not of
     /// another island of the bar.
+    #[track_caller]
     pub fn replace(mut self, id: &str, island: Island) -> Self {
         if island.id != id && self.has(&island.id) {
             unfit(&format!("the id `{}` is already in the bar", island.id));
@@ -118,6 +122,7 @@ impl Bar {
     }
 
     /// Takes out the island called `id`.
+    #[track_caller]
     pub fn remove(mut self, id: &str) -> Self {
         match self.find(id) {
             Some((section, at)) => {
@@ -129,10 +134,12 @@ impl Bar {
     }
 }
 
-// TODO: how to tell the user is still to be decided, as for the gaps of `layout.rs`: the bar is
-// left as it was and the shell keeps drawing.
+/// Warns on stderr of a change that does not fit the bar, with the file and line of the call that
+/// asked for it. Whoever calls it, up to the public method, has to be `#[track_caller]`.
+#[track_caller]
 fn unfit(why: &str) {
-    eprintln!("shoji-bar-4: {why}, the bar is left as it was.")
+    let at = std::panic::Location::caller();
+    eprintln!("shoji-bar-4: {at}: {why}, the bar is left as it was.");
 }
 
 /// The bar as it is drawn on `output`: the islands of `bar`, on a pane of frosted glass.
