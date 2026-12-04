@@ -90,7 +90,7 @@ Bar          where the islands go (left / center / right)
    - [x] the content of every island becomes a `Part`: `Island` holds a `Part`, and `view` builds
          one `Cx` for all of them
 
-4. Refactor: move content out of the Island
+4. Refactor: move content out of the Island ([#16](https://github.com/bea4dev/shoji-bar-4/pull/16))
    Fixes asked in the review of #15, first:
    - [x] `run(layout, root)`: one `ShellLayout { bar }` that `run` gives to `preview` and to `root`
          (instead of `run_with`); motion and the panels join it as fields
@@ -120,10 +120,13 @@ Bar          where the islands go (left / center / right)
    (`Island::custom`) until step 6.
 
 5. Feat: bar builder (stable ids)
-   - [ ] `.insert_before(id, island)`
-   - [ ] `.insert_after(id, island)`
-   - [ ] `.replace(id, island)`
-   - [ ] `.remove(id)`
+   An id that is not in the bar, or one that is already in it, leaves the bar as it was, with a
+   warning on stderr that says where the call is (`#[track_caller]`, decided in the review of #16).
+   - [x] `.insert_before(id, island)`
+   - [x] `.insert_after(id, island)`
+   - [x] `.replace(id, island)`
+   - [x] `.remove(id)`
+   - [x] `insert_before`, `insert_after` and `replace` take a `Framed` too (`impl Into<Island>`)
    - [ ] ★ `Vec<Section>` and `.section()`, to expand or reduce the number of sections instead of
          the fixed left / center / right (public on API to user)
 
