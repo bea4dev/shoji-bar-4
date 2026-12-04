@@ -253,7 +253,9 @@ mod tests {
 
     #[test]
     fn an_island_goes_before_another_in_its_section() {
-        let bar = bar().insert_before("b", island("x")).insert_before("c", island("y"));
+        let bar = bar()
+            .insert_before("b", island("x"))
+            .insert_before("c", island("y"));
 
         assert_eq!(ids(&bar.left), ["a", "x", "b"]);
         assert_eq!(ids(&bar.right), ["y", "c"]);
@@ -261,7 +263,9 @@ mod tests {
 
     #[test]
     fn an_island_goes_after_another_in_its_section() {
-        let bar = bar().insert_after("b", island("x")).insert_after("a", island("y"));
+        let bar = bar()
+            .insert_after("b", island("x"))
+            .insert_after("a", island("y"));
 
         assert_eq!(ids(&bar.left), ["a", "y", "b", "x"]);
     }
