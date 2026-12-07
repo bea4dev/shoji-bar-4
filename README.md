@@ -20,6 +20,14 @@ cd ~/.config/shoji-bar-4
 cargo build --release
 ```
 
+On NixOS, build in the flake's dev shell. It brings the libraries, and puts those opened at run time (Vulkan, EGL, Wayland) in the binary's RUNPATH, so the binary also runs when ShojiWM starts it:
+
+```sh
+nix develop -c cargo build --release
+```
+
+`nix build` builds a package (`result/bin/shoji-bar-4`) instead.
+
 ShojiWM's default config starts `~/.config/shoji-bar-4/target/release/shoji-bar-4` with the session, binds its keys (`Super` for the launcher, `Super+N` quick settings, `Super+C` calendar, `Super+V` clipboard, `Super+L` lock) and draws the window frames in the shell's colors. With another config, see [Using it with ShojiWM](docs/usage.md#using-it-with-shojiwm).
 
 ## Documentation
