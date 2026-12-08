@@ -8,6 +8,7 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 anti-webui = { git = "https://github.com/bea4dev/AntiWebUI.git", branch = "main", features = ["wayland-shell", "shell-network", "shell-battery", "shell-power-profiles", "shell-bluetooth", "shell-media", "shell-notifications", "shell-tray", "shell-session", "shell-audio", "shell-apps", "shell-process", "shell-system"] }
 anti-webui-md3e = { git = "https://github.com/bea4dev/AntiWebUI.git", branch = "main" }
+libc = "0.2"
 serde_json = "1"
 ureq = { version = "3.5", default-features = false, features = ["rustls"] }
 url = "2.5"
@@ -29,5 +30,7 @@ debug = false
 
 [profile.release]
 lto = "thin"
-# Function names stay, for `scripts/cpu-report.sh`; the debug info goes.
-strip = "debuginfo"
+# Function names stay, for `scripts/cpu-report.sh`, and so do line numbers, for the backtraces
+# in `crash.log` (see `src/crash.rs`); the rest of the debug info goes.
+debug = "line-tables-only"
+strip = "none"

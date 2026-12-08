@@ -5,6 +5,7 @@ mod bar;
 mod battery_card;
 mod calendar;
 mod clipboard;
+mod crash;
 mod dock;
 mod ipc;
 mod launcher;
@@ -46,6 +47,7 @@ fn main() {
         }
         return;
     }
+    crash::install();
     let result = Shell::new()
         .namespace("shoji-bar-4")
         .app_id("shoji-bar-4")
