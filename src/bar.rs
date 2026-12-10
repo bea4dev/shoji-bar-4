@@ -1026,10 +1026,20 @@ fn tray_menu(item: &TrayItem, open: Signal<bool>, at: BarPlacement) -> View {
         PanelSide::Left => Placement::RightStart,
         PanelSide::Right => Placement::LeftStart,
     };
+    // Made again each time the program changes it, as some do right after it opens: the new one
+    // has the old one closed to take the pointer, and only the newest closing closes the menu.
+    let newest = std::rc::Rc::new(std::cell::Cell::new(0_u64));
     dyn_view(move || {
+        let this = newest.get() + 1;
+        newest.set(this);
+        let newest = newest.clone();
         styled_menu(
             move || open.get(),
-            move || open.set(false),
+            move || {
+                if newest.get() == this {
+                    open.set(false);
+                }
+            },
             tray_groups(&item, &item.menu()),
             MenuStyle::new().placement(placement),
         )
