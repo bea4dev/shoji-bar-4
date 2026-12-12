@@ -62,18 +62,21 @@ impl Bar {
         crate::shell_layer::wayland::open_bar(self.clone(), output);
     }
 
+    #[track_caller]
     pub fn left(mut self, islands: impl IntoIterator<Item = Island>) -> Self {
-        self.left = islands.into_iter().collect();
+        self.left = admit(islands, [&self.center, &self.right]);
         self
     }
 
+    #[track_caller]
     pub fn center(mut self, islands: impl IntoIterator<Item = Island>) -> Self {
-        self.center = islands.into_iter().collect();
+        self.center = admit(islands, [&self.left, &self.right]);
         self
     }
 
+    #[track_caller]
     pub fn right(mut self, islands: impl IntoIterator<Item = Island>) -> Self {
-        self.right = islands.into_iter().collect();
+        self.right = admit(islands, [&self.left, &self.center]);
         self
     }
 
@@ -151,6 +154,22 @@ impl Bar {
 fn unfit(why: &str) {
     let at = std::panic::Location::caller();
     eprintln!("shoji-bar-4: {at}: {why}, the bar is left as it was.");
+}
+
+/// The islands of a section, without the ones whose id is already in the bar: in another section
+/// (`others`) or earlier in the same list. Each one that is left out is warned of.
+#[track_caller]
+fn admit(islands: impl IntoIterator<Item = Island>, others: [&[Island]; 2]) -> Vec<Island> {
+    let mut admitted: Vec<Island> = Vec::new();
+    for island in islands {
+        let taken = |other: &Island| other.id == island.id;
+        if admitted.iter().any(taken) || others.iter().any(|section| section.iter().any(taken)) {
+            unfit(&format!("the id `{}` is already in the bar", island.id));
+        } else {
+            admitted.push(island);
+        }
+    }
+    admitted
 }
 
 /// The bar as it is drawn on `output`: the islands of `bar`, on a pane of frosted glass.
@@ -306,5 +325,26 @@ mod tests {
         assert_eq!(ids(&bar.left), ["a", "b"]);
         assert_eq!(ids(&bar.center), [] as [&str; 0]);
         assert_eq!(ids(&bar.right), ["c"]);
+    }
+
+    #[test]
+    fn a_section_does_not_repeat_an_id_of_the_bar() {
+        let bar = Bar::new()
+            .center([island("a")])
+            .left([island("a"), island("b"), island("b")])
+            .right([island("b"), island("c")]);
+
+        assert_eq!(ids(&bar.center), ["a"]);
+        assert_eq!(ids(&bar.left), ["b"]);
+        assert_eq!(ids(&bar.right), ["c"]);
+    }
+
+    #[test]
+    fn a_section_can_take_the_ids_it_had() {
+        let bar = Bar::new()
+            .left([island("a")])
+            .left([island("a"), island("b")]);
+
+        assert_eq!(ids(&bar.left), ["a", "b"]);
     }
 }
