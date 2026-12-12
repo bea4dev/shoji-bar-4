@@ -9,8 +9,13 @@
 //! {"app_id": "com.obsproject.Studio", "prefer": "screen",
 //!  "sources": [{"id": "DP-1", "kind": "output", "name": "DP-1", "description": "...",
 //!               "width": 2560, "height": 1440, "refresh_mhz": 144000},
-//!              {"id": "...", "kind": "window", "title": "...", "app_id": "..."}]}
+//!              {"id": "...", "kind": "window", "title": "...", "app_id": "...",
+//!               "toplevel_identifier": "..."}]}
 //! ```
+//!
+//! The dialog shows thumbnails through `ext-image-copy-capture-v1`: outputs by name, windows by
+//! their `ext-foreign-toplevel-list-v1` identifier. Without one, or when the compositor can't take
+//! them, the icon stays.
 //!
 //! It passes it to the running shell, which opens a dialog, and prints the id of the choice. It
 //! exits with 1 when the dialog is dismissed and with 127 when no shell is running or the running
@@ -21,6 +26,7 @@ use crate::appinfo::{app_for, app_id_icon};
 use crate::theme::{TextStyle, colors, elevation};
 use crate::ui::*;
 use anti_webui::prelude::*;
+use anti_webui::shell::prelude::*;
 use anti_webui_md3e::components::text_button;
 use anti_webui_md3e::icons::{self, Symbol};
 use anti_webui_md3e::motion::fast_spatial;
@@ -34,6 +40,11 @@ use std::time::Duration;
 
 /// How often a question's thread looks whether the asker gave up.
 const POLL: Duration = Duration::from_millis(100);
+/// How big a thumbnail is, in logical pixels.
+const THUMB_W: f32 = 104.0;
+const THUMB_H: f32 = 58.0;
+/// How long after the last picture a thumbnail is taken again, once what it shows has changed.
+const THUMB_EVERY: Duration = Duration::from_secs(1);
 
 #[derive(Clone, Debug, PartialEq)]
 enum SourceKind {
@@ -48,6 +59,9 @@ struct Source {
     title: String,
     detail: String,
     app_id: String,
+    /// What to take thumbnails of: the output's name, or the window's
+    /// `ext-foreign-toplevel-list-v1` identifier. Empty for none.
+    capture: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -84,6 +98,7 @@ impl Question {
                         let description = text(source, "description");
                         let name = text(source, "name");
                         Some(Source {
+                            capture: name.clone(),
                             id,
                             kind: SourceKind::Output,
                             title: if description.is_empty() {
@@ -108,6 +123,7 @@ impl Question {
                             (title, app_name)
                         };
                         Some(Source {
+                            capture: text(source, "toplevel_identifier"),
                             id,
                             kind: SourceKind::Window,
                             title,
@@ -319,11 +335,18 @@ pub fn preview_question() {
             {"id":"2","kind":"window","title":"~/Documents/development","app_id":"kitty"},
             {"id":"3","kind":"window","title":"","app_id":"org.gnome.Nautilus"}]}"#,
     );
+    // No thumbnails: the preview runs in the session, whose screens these names may be.
+    let asked = asked.map(|mut asked| {
+        for source in &mut asked.sources {
+            source.capture.clear();
+        }
+        asked
+    });
     question().set(asked.map(Rc::new));
 }
 
-const WIDTH: f32 = 460.0;
-const LIST_HEIGHT: f32 = 360.0;
+const WIDTH: f32 = 520.0;
+const LIST_HEIGHT: f32 = 420.0;
 
 /// The dialog: who asks, then the screens and the windows, in the order the app prefers.
 pub fn panel() -> Div {
@@ -453,7 +476,7 @@ fn row(source: Source, index: usize, chosen: Signal<usize>) -> Div {
     let id = source.id.clone();
     div()
         .w_full()
-        .h(60.0)
+        .h(THUMB_H + 16.0)
         .flex_none()
         .px(12.0_f32)
         .flex()
@@ -479,7 +502,7 @@ fn row(source: Source, index: usize, chosen: Signal<usize>) -> Div {
             answer(Some(id.clone()));
             crate::panels::close();
         })
-        .child(icon(&source))
+        .child(thumb(&source))
         .child(
             div()
                 .flex()
@@ -493,6 +516,117 @@ fn row(source: Source, index: usize, chosen: Signal<usize>) -> Div {
                         .dyn_style(|s| s.text_color(colors().on_surface_variant)),
                 ),
         )
+}
+
+/// What the shell knows `source` as, to take its thumbnails, with a key that stays the same while
+/// it is there. Reading it tracks the windows: one the portal offers may reach the shell a moment
+/// later.
+fn capture_target(source: &Source) -> Option<(u64, CaptureTarget)> {
+    if source.capture.is_empty() {
+        return None;
+    }
+    match source.kind {
+        SourceKind::Output => outputs()
+            .into_iter()
+            .find(|o| o.name == source.capture)
+            .map(|o| (0, o.into())),
+        SourceKind::Window => toplevels()
+            .all()
+            .into_iter()
+            .find(|t| t.identifier.as_deref() == Some(source.capture.as_str()))
+            .map(|t| (t.id(), t.into())),
+    }
+}
+
+/// A live picture of `source`, which fades in over its icon once there is one. A window's carries
+/// its app's icon in a corner.
+fn thumb(source: &Source) -> Div {
+    let found = {
+        let source = source.clone();
+        memo(move || capture_target(&source).map(|(key, _)| key))
+    };
+    let source = source.clone();
+    div()
+        .w(THUMB_W)
+        .h(THUMB_H)
+        .flex_none()
+        .relative()
+        .rounded(10.0_f32)
+        .overflow_hidden()
+        .dyn_style(|s| s.bg(colors().surface_container_highest))
+        .child(dyn_view(move || {
+            let shot = found
+                .get()
+                .and_then(|_| untrack(|| capture_target(&source)))
+                .map(|(_, target)| {
+                    // Up to three device pixels to a logical one: sharp at any scale people use.
+                    let options = CaptureOptions::default()
+                        .max_size((THUMB_W * 3.0) as u32, (THUMB_H * 3.0) as u32)
+                        .every(THUMB_EVERY);
+                    capture(target, options)
+                });
+            thumb_layers(&source, shot)
+        }))
+}
+
+/// The icon until there is a picture, then the picture.
+fn thumb_layers(source: &Source, shot: Option<Capture>) -> Div {
+    let pictured = {
+        let shot = shot.clone();
+        move || shot.as_ref().is_some_and(|s| s.picture().is_some())
+    };
+    let fallback = source.clone();
+    let layers = div().absolute().inset(0.0).child(show(
+        {
+            let pictured = pictured.clone();
+            move || !pictured()
+        },
+        move || {
+            div()
+                .absolute()
+                .inset(0.0)
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(icon(&fallback))
+        },
+    ));
+    let Some(shot) = shot else {
+        return layers;
+    };
+    let badge = (source.kind == SourceKind::Window)
+        .then(|| app_id_icon(&source.app_id, 64))
+        .flatten();
+    layers.child(
+        show(pictured, move || {
+            let shot = shot.clone();
+            let mut picture = div().absolute().inset(0.0).child(
+                bitmap_view(move || shot.picture())
+                    .absolute()
+                    .inset(0.0)
+                    .object_fit(ObjectFit::Contain),
+            );
+            if let Some(path) = badge.clone() {
+                picture = picture.child(
+                    div()
+                        .absolute()
+                        .right(4.0)
+                        .bottom(4.0)
+                        .size(22.0)
+                        .rounded(11.0_f32)
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .shadows(elevation(1))
+                        .dyn_style(|s| s.bg(colors().surface_container_high))
+                        .child(img(path).object_fit(ObjectFit::Contain).size(16.0)),
+                );
+            }
+            picture
+        })
+        .enter(|s| s.opacity(0.0_f32))
+        .transition(emphasized(300)),
+    )
 }
 
 fn icon(source: &Source) -> Div {
@@ -524,7 +658,7 @@ mod tests {
         let asked = Question::parse(
             r#"{"app_id":"obs","prefer":"window","sources":[
                 {"id":"DP-1","kind":"output","name":"DP-1","description":"","width":2560,"height":1440,"refresh_mhz":143998},
-                {"id":"w-1","kind":"window","title":"","app_id":"zzz.unknown"},
+                {"id":"w-1","kind":"window","title":"","app_id":"zzz.unknown","toplevel_identifier":"ext-7"},
                 {"id":"","kind":"window"},
                 {"id":"x","kind":"other"}]}"#,
         )
@@ -537,6 +671,9 @@ mod tests {
         // No title: the app stands in.
         assert_eq!(asked.sources[1].title, "zzz.unknown");
         assert_eq!(asked.sources[1].detail, "");
+        // Thumbnails: outputs by name, windows by their foreign-toplevel identifier.
+        assert_eq!(asked.sources[0].capture, "DP-1");
+        assert_eq!(asked.sources[1].capture, "ext-7");
         assert!(Question::parse("{}").is_none());
         assert!(Question::parse("not json").is_none());
     }
