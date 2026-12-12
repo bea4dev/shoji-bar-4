@@ -33,7 +33,15 @@ The window frames can follow the shell's colors:
 - It sends its color scheme there as `theme.set` (`src/wm.rs`): on start, on reconnecting (including after a config reload), and whenever the scheme changes.
 - A config that doesn't handle `theme.set` ignores it.
 
-The layer namespaces are `shoji-bar-4-bar`, `-dock`, `-quick-settings`, `-calendar`, `-launcher`, `-clipboard`, `-media`, `-notifications`, `-osd`, `-power` and `-wallpaper`. Use them to give layers ShojiWM effects such as blur.
+Screen sharing can ask in the shell's dialog (see [Features](features.md#screen-sharing)):
+
+```ts
+COMPOSITOR.portal.onSourcePick((request, context) =>
+  COMPOSITOR.portal.runPicker(`${SHOJI_BAR_4} pick-source`, request, context),
+);
+```
+
+The layer namespaces are `shoji-bar-4-bar`, `-dock`, `-quick-settings`, `-calendar`, `-launcher`, `-clipboard`, `-media`, `-notifications`, `-osd`, `-power`, `-source-pick` and `-wallpaper`. Use them to give layers ShojiWM effects such as blur.
 
 ## Commands
 
@@ -51,6 +59,8 @@ shoji-bar-4 msg theme dark|light|auto|toggle
 shoji-bar-4 msg status                         # open panels, running clocks and so on
 shoji-bar-4 msg quit
 ```
+
+`shoji-bar-4 pick-source` asks which screen or window to share. It reads the question as one JSON object on stdin (what ShojiWM's `request.toPickerJson()` gives, and what the portal's `SHOJIWM_PORTAL_PICKER` program gets), shows the dialog and prints the id of the choice. It exits with 1 when the dialog is dismissed and with 127 when no shell is running or the running one is from before `pick-source` (restart it after updating); killing it closes the dialog.
 
 ## Settings
 

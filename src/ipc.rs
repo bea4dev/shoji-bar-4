@@ -14,6 +14,9 @@
 //! shoji-bar-4 msg status
 //! ```
 //!
+//! `shoji-bar-4 pick-source` asks which screen or window to share (see [`crate::source_picker`]);
+//! its connection stays open until someone chooses.
+//!
 //! Without an output, a panel opens where the window with the keyboard is.
 
 use crate::panels::{self, Panel};
@@ -24,7 +27,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
 
-fn socket() -> PathBuf {
+pub fn socket() -> PathBuf {
     let dir = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
@@ -68,6 +71,7 @@ pub fn serve() {
             return;
         }
     };
+    let picks = crate::source_picker::install();
     let to_ui = ui_channel(
         move |(line, answer): (String, std::sync::mpsc::Sender<String>)| {
             let _ = answer.send(match run(&line) {
@@ -83,6 +87,10 @@ pub fn serve() {
             for stream in listener.incoming().flatten() {
                 let mut line = String::new();
                 if BufReader::new(&stream).read_line(&mut line).is_err() {
+                    continue;
+                }
+                if let Some(json) = line.trim().strip_prefix("pick-source ") {
+                    crate::source_picker::serve(stream, json.to_owned(), picks.clone());
                     continue;
                 }
                 let (tx, rx) = std::sync::mpsc::channel();

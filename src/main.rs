@@ -22,6 +22,7 @@ mod qs_pages;
 mod qs_settings;
 mod quick_settings;
 mod settings;
+mod source_picker;
 mod shell_layer;
 mod theme;
 mod ui;
@@ -39,6 +40,9 @@ fn main() {
             std::process::exit(1);
         }
         return;
+    }
+    if args.first().map(String::as_str) == Some("pick-source") {
+        std::process::exit(source_picker::run_command());
     }
     if args.first().map(String::as_str) == Some("preview") {
         if let Err(e) = preview::run(&args[1..]) {

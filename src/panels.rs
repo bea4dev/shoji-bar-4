@@ -16,16 +16,19 @@ pub enum Panel {
     Clipboard,
     Media,
     Power,
+    /// What to share, when an app asks to record the screen (`shoji-bar-4 pick-source`).
+    SourcePick,
 }
 
 impl Panel {
-    pub(crate) const ALL: [Panel; 6] = [
+    pub(crate) const ALL: [Panel; 7] = [
         Self::QuickSettings,
         Self::Calendar,
         Self::Launcher,
         Self::Clipboard,
         Self::Media,
         Self::Power,
+        Self::SourcePick,
     ];
 
     pub(crate) fn name(self) -> &'static str {
@@ -36,20 +39,29 @@ impl Panel {
             Self::Clipboard => "clipboard",
             Self::Media => "media",
             Self::Power => "power",
+            Self::SourcePick => "source-pick",
         }
     }
 
+    /// The panels a command may open; the source pick opens only with a question.
     pub fn from_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|p| p.name() == name)
+        Self::ALL
+            .into_iter()
+            .filter(|p| *p != Self::SourcePick)
+            .find(|p| p.name() == name)
     }
 
     /// Whether it gives the focus to a field of its own as it opens.
     fn has_field(self) -> bool {
-        matches!(self, Self::Launcher | Self::Clipboard)
+        // The source pick takes the keys itself, for its arrows and Enter.
+        matches!(self, Self::Launcher | Self::Clipboard | Self::SourcePick)
     }
 
     fn centered(self) -> bool {
-        matches!(self, Self::Launcher | Self::Clipboard | Self::Power)
+        matches!(
+            self,
+            Self::Launcher | Self::Clipboard | Self::Power | Self::SourcePick
+        )
     }
 
     /// Whether the desktop around it is veiled (and so blurred by the compositor), for what is in
@@ -163,7 +175,9 @@ fn place_panel(root: Style, panel: Panel, at: BarPlacement) -> Style {
             PanelSide::Left => root.items_start().justify_start().pl(clearance),
             PanelSide::Right => root.items_end().justify_start().pr(clearance),
         },
-        Panel::Launcher | Panel::Clipboard | Panel::Power => root.items_center().justify_center(),
+        Panel::Launcher | Panel::Clipboard | Panel::Power | Panel::SourcePick => {
+            root.items_center().justify_center()
+        }
     }
 }
 
@@ -207,6 +221,7 @@ pub(crate) fn surface_at(
             crate::media_panel::panel(output.clone(), anchor, untrack(|| placement.get()))
         }
         Panel::Power => crate::power_dialog::panel(),
+        Panel::SourcePick => crate::source_picker::panel(),
     };
     // Keys go to what has the focus, and with nothing focused not to here but to what holds it: the
     // panel takes the focus as it opens, for Escape. The launcher and the clipboard give it to their

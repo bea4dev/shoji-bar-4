@@ -49,9 +49,8 @@ pub fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         "title" if at.is_vertical() => (80.0, 80.0),
         "title" => (480.0, placement::HEIGHT as f32),
         "dock" => (900.0, 136.0),
-        "launcher" | "quick-settings" | "calendar" | "clipboard" | "media" | "power" | "lock" => {
-            (1600.0, 1000.0)
-        }
+        "launcher" | "quick-settings" | "calendar" | "clipboard" | "media" | "power" | "lock"
+        | "source-pick" => (1600.0, 1000.0),
         _ => (800.0, 600.0),
     };
     let lw: f32 = opt("--width")
@@ -112,7 +111,13 @@ pub fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         let Some(output) = output else {
             return backdrop.child("no output");
         };
-        if let Some(panel) = crate::panels::Panel::from_name(&part) {
+        let panel = if part == "source-pick" {
+            crate::source_picker::preview_question();
+            Some(crate::panels::Panel::SourcePick)
+        } else {
+            crate::panels::Panel::from_name(&part)
+        };
+        if let Some(panel) = panel {
             let name = output.name.clone();
             if late {
                 set_timeout(Duration::from_millis(1500), move || {
@@ -215,6 +220,7 @@ pub fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
                 let panel = crate::panels::Panel::from_name(&part).unwrap();
                 crate::panels::view(output, panel)
             }
+            "source-pick" => crate::panels::view(output, crate::panels::Panel::SourcePick),
             _ => div().child("unknown part"),
         };
         backdrop

@@ -74,6 +74,15 @@ What cliphist remembers, newest first, in the middle of the screen.
 - **Opening**: the rows drop in one after another.
 - **Requirement**: cliphist has to be recording, with `wl-paste --watch cliphist store`. ShojiWM's default config starts that.
 
+## Screen sharing
+
+When an app asks to record the screen or a window (OBS, a browser's screen share, a screenshot tool), a dialog in the middle of the screen asks what to share.
+
+- **Look**: who is asking, then the screens (name, resolution and refresh rate) and the windows (app icon, title and app), each row lighting up under the pointer. When the app asked for windows only, the windows come first.
+- **Choosing**: a click shares it. Escape, Cancel or a click outside turns the request down.
+- **The app giving up** closes the dialog.
+- **How it is asked**: ShojiWM's portal asks the config, and the default config asks `shoji-bar-4 pick-source` (see [Usage](usage.md#commands)). Without the shell running, the portal asks with its own window.
+
 ## Lock screen
 
 It covers every screen with `ext-session-lock`.
