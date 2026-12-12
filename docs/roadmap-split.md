@@ -122,13 +122,14 @@ Bar          where the islands go (left / center / right)
 5. Feat: bar builder (stable ids)
    An id that is not in the bar, or one that is already in it, leaves the bar as it was, with a
    warning on stderr that says where the call is (`#[track_caller]`, decided in the review of #16).
+   The same goes for `left()`, `center()` and `right()`: an island whose id is already in the bar is
+   left out.
    - [x] `.insert_before(id, island)`
    - [x] `.insert_after(id, island)`
    - [x] `.replace(id, island)`
    - [x] `.remove(id)`
    - [x] `insert_before`, `insert_after` and `replace` take a `Framed` too (`impl Into<Island>`)
-   - [ ] ★ `Vec<Section>` and `.section()`, to expand or reduce the number of sections instead of
-         the fixed left / center / right (public on API to user)
+   - [x] `left()`, `center()` and `right()` warn of a repeated id too
 
 6. Refactor: motion
    - [ ] `motion.rs`: collect the static/constants animation (`fast_spatial()`, `flow()`, `GOING`...)
@@ -156,6 +157,7 @@ Bar          where the islands go (left / center / right)
    - [ ] add examples: a custom shell, as a crate that depends on the core
    - [ ] update `docs/development.md` for the new layout of the code
    - [ ] add dotfiles as templates
+   - [ ] tidy of the API: make the fields of `Bar` private, so `bar.left.push(..)` cannot repeat an id
 
 ## Open for discussion
 
@@ -178,6 +180,22 @@ Decided in the review of #16:
   `#[track_caller]`, so it prints the file and line of the call. Not a D-Bus notification:
   shoji-bar-4 is itself the notification server, it may not be ready when the warning comes, and
   another daemon may own the name.
+
+Decided in the review of step 5:
+
+- An island that repeats an id is refused, not put in the place of the other: `replace` is for that,
+  and a silent replace would hide a mistake.
+- `Vec<Section>` and `.section()` are left out: `view()` puts the center in the middle and spreads
+  left and right, and any number of sections would mean working out again how centering and
+  vertical bars behave. There is no concrete need yet.
+- The fields `left`, `center` and `right` stay public, so `bar.left.push(..)` can still repeat an id.
+  Making them private waits for the tidy of the API (step 8).
+
+## Ideas
+
+Not planned, to take up when a real need comes:
+
+- A bar with any number of sections (`Vec<Section>`, `.section()`).
 
 ## Extra
 
