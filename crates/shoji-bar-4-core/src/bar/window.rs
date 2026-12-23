@@ -1,8 +1,8 @@
 use crate::appinfo::app_id_icon;
 use crate::bar::BAR_TEXT;
-use crate::motion::Motion;
 use crate::bar::island::{ISLAND, Island, VERTICAL_ISLAND, bar_island};
 use crate::context::part;
+use crate::motion::Motion;
 use crate::placement::BarPlacement;
 use crate::theme::colors;
 use crate::ui::*;
@@ -115,7 +115,8 @@ pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement, motion: M
                                         shown.set(Some(t));
                                     }
                                 });
-                                let place = place_of(row == 0, motion.flow, move || turn.get() == row);
+                                let place =
+                                    place_of(row == 0, motion.flow, move || turn.get() == row);
                                 let sized = sized.clone();
                                 window_title(shown, motion)
                                     .absolute()
