@@ -3,7 +3,7 @@ use std::{cell::Cell, rc::Rc};
 
 use anti_webui::{
     core::{
-        animation::{Spring, animated},
+        animation::animated,
         reactive::{Memo, effect, memo, untrack},
         view::{Div, IntoView, div, for_each},
     },
@@ -11,6 +11,8 @@ use anti_webui::{
     style::{Prop, Styled},
 };
 use anti_webui_md3e::typography::TextStyle;
+
+use crate::motion::Motion;
 
 use crate::{
     bar::island::{Island, VERTICAL_ISLAND, bar_island},
@@ -55,7 +57,12 @@ const PILL: f32 = 22.0;
 /// The workspaces of the output as dots, with a pill under the active one that stretches as it
 /// goes from one to another: its front edge leads on a quick spring, its back follows on a slow
 /// one.
-pub fn workspaces_island(list: Memo<Vec<Ws>>, activate: Rc<dyn Fn(&str)>, at: BarPlacement) -> Div {
+pub fn workspaces_island(
+    list: Memo<Vec<Ws>>,
+    activate: Rc<dyn Fn(&str)>,
+    at: BarPlacement,
+    motion: Motion,
+) -> Div {
     let vertical = at.is_vertical();
     // Between one workspace going and the next coming there may be none: the pill stays.
     let last = Cell::new(0);
@@ -78,11 +85,11 @@ pub fn workspaces_island(list: Memo<Vec<Ws>>, activate: Rc<dyn Fn(&str)>, at: Ba
                 start.set(to_start);
                 end.set(to_end);
             } else if to_start >= start.get_untracked() {
-                end.spring_to(to_end, Spring::from_ratio(900.0, 0.7));
-                start.spring_to(to_start, Spring::from_ratio(260.0, 0.85));
+                end.spring_to(to_end, motion.pill_lead);
+                start.spring_to(to_start, motion.pill_trail);
             } else {
-                start.spring_to(to_start, Spring::from_ratio(900.0, 0.7));
-                end.spring_to(to_end, Spring::from_ratio(260.0, 0.85));
+                start.spring_to(to_start, motion.pill_lead);
+                end.spring_to(to_end, motion.pill_trail);
             }
         })
     });
@@ -274,7 +281,7 @@ pub fn island() -> Island {
                     }
                 }
             });
-            workspaces_island(workspaces_of(output), activate, cx.placement).into_view()
+            workspaces_island(workspaces_of(output), activate, cx.placement, *cx.motion).into_view()
         }),
     )
 }

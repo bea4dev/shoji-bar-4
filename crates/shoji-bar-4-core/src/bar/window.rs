@@ -2,6 +2,7 @@ use crate::appinfo::app_id_icon;
 use crate::bar::BAR_TEXT;
 use crate::bar::island::{ISLAND, Island, VERTICAL_ISLAND, bar_island};
 use crate::context::part;
+use crate::motion::Motion;
 use crate::placement::BarPlacement;
 use crate::theme::colors;
 use crate::ui::*;
@@ -13,7 +14,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 /// The window with the keyboard on this output.
-fn window_island(output: Output, at: BarPlacement) -> Show {
+fn window_island(output: Output, at: BarPlacement, motion: Motion) -> Show {
     focused_island(
         memo(move || {
             toplevels()
@@ -26,6 +27,7 @@ fn window_island(output: Output, at: BarPlacement) -> Show {
                 })
         }),
         at,
+        motion,
     )
 }
 
@@ -44,7 +46,7 @@ pub struct Focused {
 /// again on the way, so it follows however fast they change. What goes stays until it has gone
 /// up, filling what the island has yet to give up, and a title wider than the island fades out at
 /// its edge rather than being cut off.
-pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement) -> Show {
+pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement, motion: Motion) -> Show {
     if at.is_vertical() {
         let app_id = memo(move || active.with(|t| t.as_ref().map(|t| t.app_id.clone())));
         return show(
@@ -78,7 +80,7 @@ pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement) -> Show {
                 let gone = untrack(|| turn.get());
                 rows.update(|rows| rows.push(gone + 1));
                 turn.set(gone + 1);
-                after_going(move || {
+                after_going(motion.going, move || {
                     if rows.is_alive() {
                         rows.update(|rows| rows.retain(|r| *r != gone));
                     }
@@ -113,9 +115,10 @@ pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement) -> Show {
                                         shown.set(Some(t));
                                     }
                                 });
-                                let place = place_of(row == 0, move || turn.get() == row);
+                                let place =
+                                    place_of(row == 0, motion.flow, move || turn.get() == row);
                                 let sized = sized.clone();
-                                window_title(shown)
+                                window_title(shown, motion)
                                     .absolute()
                                     .top(0.0)
                                     .bottom(0.0)
@@ -129,7 +132,7 @@ pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement) -> Show {
                                             return;
                                         }
                                         if sized.replace(true) {
-                                            width.spring_to(w, flow());
+                                            width.spring_to(w, motion.flow);
                                         } else {
                                             width.set(w);
                                         }
@@ -145,30 +148,24 @@ pub fn focused_island(active: Memo<Option<Focused>>, at: BarPlacement) -> Show {
     .transition(overshoot(350))
 }
 
-/// How the window island and its titles move: quick, without going past.
-fn flow() -> Spring {
-    Spring::from_ratio(500.0, 1.0)
-}
-/// How long what goes takes to be gone, with room to spare.
-const GOING: Duration = Duration::from_millis(450);
 /// How wide the fade at the end of the window island is: as wide as the room after a title, so
 /// that it is over nothing until a title is cut off.
 const EDGE: f32 = 14.0;
 
 /// Runs `f` once what started going now has gone.
-fn after_going(f: impl FnOnce() + 'static) {
-    set_timeout(GOING, f);
+fn after_going(going: Duration, f: impl FnOnce() + 'static) {
+    set_timeout(going, f);
 }
 
 /// Where a row or a title is, from -1 below, where it comes from, through 0 in its place, to 1
 /// above, where it goes. It is in its place from the start if `first`, and goes up once `here`
 /// is false.
-fn place_of(first: bool, here: impl Fn() -> bool + 'static) -> Animated<f32> {
+fn place_of(first: bool, flow: Spring, here: impl Fn() -> bool + 'static) -> Animated<f32> {
     let place = animated(if first { 0.0f32 } else { -1.0 });
     effect(move || {
         let to = if here() { 0.0 } else { 1.0 };
         if untrack(|| place.get()) != to {
-            place.spring_to(to, flow());
+            place.spring_to(to, flow);
         }
     });
     place
@@ -223,7 +220,7 @@ fn window_icon(app_id: Memo<Option<String>>) -> View {
 }
 
 /// A window's icon and title, on one line.
-fn window_title(shown: Signal<Option<Focused>>) -> Div {
+fn window_title(shown: Signal<Option<Focused>>, motion: Motion) -> Div {
     let app_id = memo(move || shown.with(|t| t.as_ref().map(|t| t.app_id.clone())));
     let title =
         memo(move || shown.with(|t| t.as_ref().map(|t| t.title.clone()).unwrap_or_default()));
@@ -234,14 +231,14 @@ fn window_title(shown: Signal<Option<Focused>>) -> Div {
         .gap(8.0_f32)
         .pr(9.0_f32)
         .child(window_icon(app_id))
-        .child(changing_title(title))
+        .child(changing_title(title, motion))
 }
 
 /// A title that, when it changes, comes up from below as the last one goes up. It is as wide as
 /// the title it has now; one that goes lies over what is beside it until it has gone. A change of
 /// a few characters in one place (a spinner, a counter, a clock) is made where it is, without
 /// coming up.
-fn changing_title(title: Memo<String>) -> Div {
+fn changing_title(title: Memo<String>, motion: Motion) -> Div {
     let turn = signal(0u64);
     let lines = signal(vec![(0u64, untrack(|| title.get()))]);
     let seen = RefCell::new(untrack(|| title.get()));
@@ -266,7 +263,7 @@ fn changing_title(title: Memo<String>) -> Div {
         let gone = untrack(|| turn.get());
         lines.update(|lines| lines.push((gone + 1, text)));
         turn.set(gone + 1);
-        after_going(move || {
+        after_going(motion.going, move || {
             if lines.is_alive() {
                 lines.update(|lines| lines.retain(|(t, _)| *t != gone));
             }
@@ -287,7 +284,7 @@ fn changing_title(title: Memo<String>) -> Div {
             move || lines.with(|lines| lines.iter().map(|(t, _)| *t).collect::<Vec<_>>()),
             |t| *t,
             move |t| {
-                let place = place_of(t == 0, move || turn.get() == t);
+                let place = place_of(t == 0, motion.flow, move || turn.get() == t);
                 txt(BAR_TEXT, move || {
                     lines.with(|lines| {
                         lines
@@ -331,7 +328,7 @@ fn small_change(old: &str, new: &str) -> bool {
 pub fn island() -> Island {
     Island::custom(
         "window",
-        part(|cx| window_island(cx.output.clone(), cx.placement).into_view()),
+        part(|cx| window_island(cx.output.clone(), cx.placement, *cx.motion).into_view()),
     )
 }
 

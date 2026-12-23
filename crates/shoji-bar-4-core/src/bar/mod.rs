@@ -7,6 +7,7 @@ use std::cell::Cell;
 
 use crate::bar::island::Island;
 use crate::context::Cx;
+use crate::motion::Motion;
 use crate::placement::BarPlacement;
 use crate::theme::{TextStyle, colors};
 use anti_webui::prelude::*;
@@ -50,6 +51,8 @@ pub struct Bar {
     pub left: Vec<Island>,
     pub center: Vec<Island>,
     pub right: Vec<Island>,
+    /// How the islands move, unless one has a motion of its own.
+    pub motion: Motion,
 }
 
 impl Bar {
@@ -60,6 +63,12 @@ impl Bar {
     /// Opens the bar on `output`, and keeps it up to date with the placement.
     pub fn open(&self, output: Output) {
         crate::shell_layer::wayland::open_bar(self.clone(), output);
+    }
+
+    /// How the islands of the bar move; `Motion::default()` if it is not set.
+    pub fn motion(mut self, motion: Motion) -> Self {
+        self.motion = motion;
+        self
     }
 
     #[track_caller]
@@ -174,7 +183,7 @@ fn admit(islands: impl IntoIterator<Item = Island>, others: [&[Island]; 2]) -> V
 
 /// The bar as it is drawn on `output`: the islands of `bar`, on a pane of frosted glass.
 pub fn view(bar: &Bar, output: Output, at: BarPlacement) -> Div {
-    let cx = Cx::new(output, at);
+    let cx = Cx::new(output, at, bar.motion);
     let index = Cell::new(0);
     let draw = |island: &Island| {
         let i = index.get();
@@ -346,5 +355,26 @@ mod tests {
             .left([island("a"), island("b")]);
 
         assert_eq!(ids(&bar.left), ["a", "b"]);
+    }
+
+    #[test]
+    fn the_bar_has_its_motion() {
+        let slow = Motion {
+            going: std::time::Duration::from_secs(3),
+            ..Motion::default()
+        };
+        let bar = Bar::new().motion(slow).left([island("a")]);
+
+        assert_eq!(bar.motion, slow);
+    }
+
+    #[test]
+    fn an_island_can_move_in_its_own_way() {
+        let own = Island::custom("b", part(|_| unreachable!())).motion(Motion::default());
+        let framed = Island::new("c", part(|_| unreachable!())).motion(Motion::default());
+
+        assert_eq!(island("a").motion, None); // it follows the bar
+        assert_eq!(own.motion, Some(Motion::default()));
+        assert_eq!(Island::from(framed).motion, Some(Motion::default()));
     }
 }
