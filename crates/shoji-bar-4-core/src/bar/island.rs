@@ -10,6 +10,7 @@ use anti_webui::{
 
 use crate::{
     context::{Cx, IslandState, Part},
+    motion::Motion,
     placement::BarPlacement,
     theme::{colors, elevation},
     ui::pressable,
@@ -19,6 +20,8 @@ use crate::{
 pub struct Island {
     pub id: String,
     pub content: Part,
+    /// The motion of this island, instead of the one of the bar.
+    pub motion: Option<Motion>,
     frame: Option<Frame>,
 }
 
@@ -35,6 +38,7 @@ struct Frame {
 pub struct Framed {
     id: String,
     content: Part,
+    motion: Option<Motion>,
     frame: Frame,
 }
 
@@ -52,6 +56,12 @@ impl Framed {
         self
     }
 
+    /// How this island moves, instead of the motion of the bar.
+    pub fn motion(mut self, motion: Motion) -> Self {
+        self.motion = Some(motion);
+        self
+    }
+
     /// What a click on the island does. Only an island with this has the press layer.
     pub fn on_click(mut self, f: impl Fn(&Cx) + 'static) -> Self {
         self.frame.on_click = Some(Rc::new(f));
@@ -64,6 +74,7 @@ impl From<Framed> for Island {
         Island {
             id: framed.id,
             content: framed.content,
+            motion: framed.motion,
             frame: Some(framed.frame),
         }
     }
@@ -79,6 +90,7 @@ impl Island {
         Framed {
             id: id.into(),
             content,
+            motion: None,
             frame: Frame::default(),
         }
     }
@@ -95,12 +107,23 @@ impl Island {
         Island {
             id: id.into(),
             content,
+            motion: None,
             frame: None,
         }
     }
 
+    /// How this island moves, instead of the motion of the bar.
+    pub fn motion(mut self, motion: Motion) -> Self {
+        self.motion = Some(motion);
+        self
+    }
+
     pub fn view(&self, cx: &Cx, index: usize) -> View {
         // every island knows its place, with a frame or without it
+        let cx = match self.motion {
+            Some(motion) => cx.with_motion(motion),
+            None => cx.clone(),
+        };
         let cx = cx.with_island(IslandState { index, ..cx.island });
         let Some(frame) = &self.frame else {
             return (self.content)(&cx); // a custom island draws itself.

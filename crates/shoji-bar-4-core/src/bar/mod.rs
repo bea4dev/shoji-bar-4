@@ -367,4 +367,14 @@ mod tests {
 
         assert_eq!(bar.motion, slow);
     }
+
+    #[test]
+    fn an_island_can_move_in_its_own_way() {
+        let own = Island::custom("b", part(|_| unreachable!())).motion(Motion::default());
+        let framed = Island::new("c", part(|_| unreachable!())).motion(Motion::default());
+
+        assert_eq!(island("a").motion, None); // it follows the bar
+        assert_eq!(own.motion, Some(Motion::default()));
+        assert_eq!(Island::from(framed).motion, Some(Motion::default()));
+    }
 }

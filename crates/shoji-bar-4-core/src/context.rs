@@ -42,6 +42,14 @@ impl Cx {
         }
     }
 
+    /// The same context, with another `motion`: for an island that moves in its own way.
+    pub fn with_motion(&self, motion: Motion) -> Cx {
+        Cx {
+            motion: Rc::new(motion),
+            ..self.clone()
+        }
+    }
+
     pub fn with_island(&self, island: IslandState) -> Cx {
         Cx {
             island,
