@@ -29,11 +29,11 @@ pub struct Cx {
 }
 
 impl Cx {
-    pub fn new(output: Output, placement: BarPlacement) -> Self {
+    pub fn new(output: Output, placement: BarPlacement, motion: Motion) -> Self {
         Self {
             output,
             placement,
-            motion: Rc::new(Motion::default()),
+            motion: Rc::new(motion),
             island: IslandState {
                 hovered: memo(|| false),
                 active: memo(|| false),

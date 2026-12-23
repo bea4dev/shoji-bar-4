@@ -149,7 +149,7 @@ pub fn run(
                     memo(move || list.get()),
                     std::rc::Rc::new(|_: &str| {}),
                     at,
-                    crate::motion::Motion::default(),
+                    layout.bar.motion,
                 ))
             }
             // The title of the window with the keyboard, going between a long and a short one
@@ -211,7 +211,7 @@ pub fn run(
                 frame.child(crate::bar::focused_island(
                     memo(move || shown.get()),
                     at,
-                    crate::motion::Motion::default(),
+                    layout.bar.motion,
                 ))
             }
             "notifications" => match crate::notify::server() {
