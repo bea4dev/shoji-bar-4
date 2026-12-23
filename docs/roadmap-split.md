@@ -143,11 +143,17 @@ Bar          where the islands go (left / center / right)
          (`launcher` has its own hover) and `shape` (its corner radius); `media` is split then into
          `equalizer()` and its title, and `Island` stops holding an `Option` of its frame
    - [x] `motion` joins `Cx` (`Rc<Motion>`), and `window` and `workspaces` read it from there
-   - [ ] `Island` can hold an `Option<Motion>`
-   - [ ] `pub fn motion() -> Motion` in `shoji-bar-4/src/lib.rs`, next to `default_bar()`
-   - [ ] `enter_delay` and `stagger`: new behaviour, in a commit of their own
+   - [x] `Bar::motion(..)` sets the motion of the bar, and `preview` uses it
+   - [x] `Island` can hold an `Option<Motion>` (`.motion(..)`), instead of the one of the bar
+   - [x] `pub fn motion() -> Motion` in `shoji-bar-4/src/lib.rs`, next to `default_bar()`
+   - [ ] `enter_delay` and `stagger`: new behaviour, in a commit of their own (`IslandState.index`
+         is there for it)
    - [ ] the animations of an island as typed fields of `Motion`, or closures, not looked up by a
          string name (as bea4dev preferred in the review of #13)
+
+   Partly done: `Motion` reaches every island and a shell can set it (the bar, or one island); the
+   frame that grows to hold the five custom islands, the rest of the animations and the new
+   behaviour (`enter_delay`, `stagger`) are still to do, each in its own PR.
 
 7. Refactor: panel
    - [ ] `panels/`: `PanelDef` and its builder, replacing the closed `Panel` enum; the contents of
