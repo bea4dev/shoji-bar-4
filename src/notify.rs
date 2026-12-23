@@ -125,8 +125,9 @@ pub fn card(n: Notification, popup: bool) -> Div {
         let n = n.clone();
         actions = actions.child(
             styled_button(label, ButtonStyle::tonal().size(ButtonSize::ExtraSmall)).on_click(
-                move |_| {
-                    n.invoke(&key);
+                move |e| {
+                    e.stop_propagation();
+                    act(&n, &key, popup);
                 },
             ),
         );
@@ -144,7 +145,7 @@ pub fn card(n: Notification, popup: bool) -> Div {
         .on_hover(move |h| hovered.set(h))
         .on_click(move |_| {
             if has_default {
-                default.invoke("default");
+                act(&default, "default", popup);
             }
         })
         .dyn_style(move |s| {
@@ -215,6 +216,15 @@ pub fn card(n: Notification, popup: bool) -> Div {
         body = body.child(actions);
     }
     pressable(body, |c| c.on_surface)
+}
+
+/// Does an action of one. From the list in quick settings, the panel goes too, so that what the
+/// program brings up isn't under it.
+fn act(n: &Notification, key: &str, popup: bool) {
+    n.invoke(key);
+    if !popup {
+        crate::panels::close();
+    }
 }
 
 /// The notifications that are kept, for quick settings, with a button that clears them; with none,
