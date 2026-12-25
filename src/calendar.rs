@@ -387,8 +387,8 @@ fn day(date: Date, of_month: bool, today: Memo<Date>) -> Div {
                     )
                     .absolute()
                     .size(TODAY)
-                    .left((CELL_W - TODAY) / 2.0)
-                    .top((CELL_H - TODAY) / 2.0)
+                    .inset(0.0)
+                    .m(AUTO)
                 },
             )
             .enter(|s| s.opacity(0.0_f32).scale(0.3_f32))

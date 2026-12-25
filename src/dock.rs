@@ -390,18 +390,15 @@ fn item(
             .exit(|s| s.opacity(0.0_f32).translate_y(4.0_f32).scale(0.9_f32))
             .transition(overshoot(260)),
         )
-        // The icon, standing on the bottom of the cell.
+        // The icon, in the middle of the cell. It grows from its bottom.
         .child(
             div()
                 .absolute()
-                .bottom(LIFT)
-                .left(0.0)
-                .right(0.0)
-                .flex()
-                .justify_center()
+                .inset(0.0)
+                .m(AUTO)
+                .size(ICON)
                 .pointer_events_none()
                 .transform_origin(0.5, 1.0)
-                .h(ICON)
                 .dyn_style(move |s| {
                     let jump = if launching.get().is_some() {
                         -((since_launch.get() * std::f32::consts::PI * 2.2)
@@ -416,17 +413,17 @@ fn item(
                 .child(dyn_view(move || match icon_path.get() {
                     Some(path) => img(path)
                         .object_fit(ObjectFit::Contain)
-                        .size(ICON)
+                        .size_full()
                         .into_view(),
                     None => div()
+                        .size_full()
                         .rounded(11.0_f32)
                         .flex()
                         .items_center()
                         .justify_center()
                         .dyn_style(move |s| {
                             let c = colors();
-                            s.size(ICON)
-                                .bg(c.tertiary_container)
+                            s.bg(c.tertiary_container)
                                 .text_color(c.on_tertiary_container)
                         })
                         .child(
@@ -558,19 +555,12 @@ fn launcher_button(output: Output) -> Div {
         .on_hover(move |h| hovered.set(h))
         .on_click(move |_| toggle(&output, Panel::Launcher))
         .child(
-            div()
+            launcher_glyph(open, hovered, || 19.0)
                 .absolute()
-                .bottom(LIFT)
-                .left(0.0)
-                .right(0.0)
-                .flex()
-                .justify_center()
-                .items_end()
+                .inset(0.0)
+                .m(AUTO)
+                .size(ICON)
                 .pointer_events_none()
-                .child(
-                    launcher_glyph(open, hovered, || 19.0)
-                        .size(ICON)
-                        .dyn_style(move |s| s.translate_y(-rise.get())),
-                ),
+                .dyn_style(move |s| s.translate_y(-rise.get())),
         )
 }

@@ -368,6 +368,8 @@ fn seek_bar(current: Memo<Option<Player>>, playing: Memo<bool>, fg: impl crate::
             div()
                 .absolute()
                 .top(0.0)
+                .bottom(0.0)
+                .my(AUTO)
                 .w(6.0)
                 .rounded(3.0_f32)
                 .pointer_events_none()
@@ -375,7 +377,6 @@ fn seek_bar(current: Memo<Option<Player>>, playing: Memo<bool>, fg: impl crate::
                     let t = handle.get().max(0.0);
                     let h = 8.0 + 16.0 * t;
                     s.left(progress() * width.get() - 3.0)
-                        .top((SEEK_H - h) / 2.0)
                         .h(h)
                         .bg(colors().primary)
                         .opacity(t.min(1.0))

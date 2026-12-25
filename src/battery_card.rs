@@ -124,6 +124,7 @@ pub fn card() -> Div {
 fn glyph(level: Animated<f32>, charging: Memo<bool>, low: Memo<bool>) -> Div {
     const W: f32 = 52.0;
     const H: f32 = 30.0;
+    /// About how much room there is in it, for how far the light goes.
     const INNER: f32 = W - 8.0;
     let shine = clock_while(move || charging.get());
     let lit = follow(
@@ -152,7 +153,9 @@ fn glyph(level: Animated<f32>, charging: Memo<bool>, low: Memo<bool>) -> Div {
                         .transition_of([Prop::Background], Transition::ms(300).ease_out())
                         .dyn_style(move |s| {
                             let c = colors();
-                            s.w((INNER * level.get().clamp(0.0, 1.0)).max(4.0))
+                            // Of the room there is: `INNER` rounds to something else at 1.25.
+                            s.w(pct(level.get().clamp(0.0, 1.0) * 100.0))
+                                .min_w(4.0)
                                 .bg(if low.get() { c.error } else { c.primary })
                         })
                         .child(
